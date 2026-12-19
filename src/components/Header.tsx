@@ -43,11 +43,11 @@ export function Header({
     <>
       <header className="site-header" data-od-id="site-header">
         <a className="header-brand-mini" href="#home" aria-label="KILN Archive home">
-          <svg width="22" height="14" viewBox="0 0 88 32" fill="none" aria-hidden="true">
-            <path d="M4 28L16 4H26L14 28H4Z" fill="#1438D6" />
-            <path d="M26 28L38 4H48L36 28H26Z" fill="#1438D6" />
-            <path d="M48 28L60 4H70L58 28H48Z" fill="#1438D6" />
-            <path d="M68 18L76 4H86L78 18H68Z" fill="#1438D6" />
+          <svg className="brand-mini-mark" width="22" height="14" viewBox="0 0 88 32" fill="none" aria-hidden="true">
+            <path d="M4 28L16 4H26L14 28H4Z" fill="currentColor" />
+            <path d="M26 28L38 4H48L36 28H26Z" fill="currentColor" />
+            <path d="M48 28L60 4H70L58 28H48Z" fill="currentColor" />
+            <path d="M68 18L76 4H86L78 18H68Z" fill="currentColor" />
           </svg>
           <span>KILN</span>
         </a>

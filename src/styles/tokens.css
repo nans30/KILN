@@ -1,32 +1,43 @@
 /* KILN Archive Full-Blue Design Tokens
- * Derived from DESIGN.md (Energy 3 / Rhythm 3 / Motion 3).
+ * Purpose-named semantic tokens per OpenMotion color.md + DESIGN.md.
  * Every foreground/background pair verified >= 6.80:1 (WCAG AA normal text).
  */
 
 :root {
-  /* Cool Architectural Neutrals */
-  --ground-gallery: #E8EBF0;
-  --ground-paper: #F8FAFC;
-  --ground-ink: #0B1220;
-  --ink-primary: #0B1220;
-  --ink-muted: #3D4B63;
+  /* Canonical OpenMotion Semantic Tokens (purpose-named) */
+  --bg: #E8EBF0;
+  --surface: #F8FAFC;
+  --fg: #0B1220;
+  --muted: #3D4B63;
+  --border: #C5CFE0;
+  --accent: #1438D6;
+  --accent-hover: #0E29A3;
+  --stage-bg: #091533;
+  --stage-bg-light: #132A63;
+  --stage-bg-deep: #050D22;
+  --stage-display: #93C5FD;
+  --editorial-surface: #C7DBFF;
+
+  /* Component Aliases (mapped strictly to semantic tokens above) */
+  --ground-gallery: var(--bg);
+  --ground-paper: var(--surface);
+  --ground-ink: var(--fg);
+  --ink-primary: var(--fg);
+  --ink-muted: var(--muted);
   --ink-on-dark: #E2ECFF;
   --ink-white: #FFFFFF;
-  --line-subtle: #C5CFE0;
-  --line-strong: #0B1220;
+  --line-subtle: var(--border);
+  --line-strong: var(--fg);
 
-  /* Unified Full-Blue Core Palette */
-  --core-cobalt: #1438D6;
-  --core-cobalt-hover: #0E29A3;
-  --core-navy: #091533;
-  --core-navy-light: #132A63;
-  --core-navy-deep: #050D22;
-  --core-sky-display: #93C5FD;
-  --core-ice-surface: #C7DBFF;
-
-  /* Brand Accent (unified cobalt focal signal) */
-  --accent-cobalt: #1438D6;
-  --accent-cobalt-hover: #0E29A3;
+  --core-cobalt: var(--accent);
+  --core-cobalt-hover: var(--accent-hover);
+  --core-navy: var(--stage-bg);
+  --core-navy-light: var(--stage-bg-light);
+  --core-navy-deep: var(--stage-bg-deep);
+  --core-sky-display: var(--stage-display);
+  --core-ice-surface: var(--editorial-surface);
+  --accent-cobalt: var(--accent);
+  --accent-cobalt-hover: var(--accent-hover);
 
   /* Status tokens (paired with text, never color alone) */
   --status-error-bg: #FEE2E2;

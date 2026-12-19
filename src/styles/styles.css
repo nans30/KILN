@@ -166,6 +166,75 @@ select:disabled {
   transform: translateY(1px);
 }
 
+.brand-mini-mark {
+  color: var(--accent);
+}
+
+.kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-sharp);
+  border: 1px solid rgba(11, 18, 32, 0.24);
+  background: rgba(248, 250, 252, 0.85);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.cobalt-filter-btn .kbd-hint {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--ink-white);
+}
+
+.floor-telemetry {
+  display: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(248, 250, 252, 0.86);
+  border: 1px solid rgba(11, 18, 32, 0.14);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.unit-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.unit-toggle-group {
+  display: inline-flex;
+  border: 1.5px solid var(--ink-primary);
+  border-radius: var(--radius-sharp);
+  overflow: hidden;
+}
+
+.unit-toggle-btn {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 0;
+  background: var(--ink-white);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  font-weight: 500;
+}
+
+.unit-toggle-btn[aria-pressed="true"] {
+  background: var(--ink-primary);
+  color: var(--ink-white);
+}
+
 /* Desktop Floating Glass Pill Nav */
 .desktop-nav {
   display: none;
@@ -654,8 +723,12 @@ dialog.split-detail-dialog::backdrop {
   transition: transform 420ms var(--ease-standard);
 }
 
+.detail-stage-frame.is-zoomed {
+  cursor: crosshair;
+}
+
 .detail-stage-frame.is-zoomed img {
-  transform: scale(1.75);
+  transform: scale(1.85);
 }
 
 .detail-zoom-btn {
@@ -1232,6 +1305,26 @@ dialog.split-detail-dialog::backdrop {
   background: radial-gradient(circle at 50% 48%, var(--core-navy-light) 0%, var(--core-navy-deep) 74%);
   border: 1px solid rgba(147, 197, 253, 0.28);
   overflow: hidden;
+  cursor: grab;
+  user-select: none;
+}
+
+.stage-viewport.is-orbiting {
+  cursor: grabbing;
+}
+
+.stage-orbit-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 5px 12px;
+  border-radius: var(--radius-sharp);
+  background: rgba(5, 13, 34, 0.8);
+  border: 1px solid rgba(147, 197, 253, 0.26);
+  color: var(--ink-on-dark);
+  pointer-events: none;
 }
 
 .stage-bg-type {
@@ -2250,6 +2343,12 @@ dialog.kiln-drawer {
 
   .studio-drag-hint {
     display: block;
+  }
+
+  .floor-telemetry {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .mobile-studio-grid {
