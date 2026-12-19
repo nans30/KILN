@@ -3,6 +3,7 @@ import type { FilterCategory, Garment } from '../types';
 
 interface StudioFloorProps {
   garments: Garment[];
+  activeInspectId: string | null;
   onInspectGarment: (garmentId: string, triggerEl: HTMLElement | null, sourceImgEl: HTMLImageElement | null) => void;
 }
 
@@ -17,7 +18,7 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
-export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
+export function StudioFloor({ garments, activeInspectId, onInspectGarment }: StudioFloorProps) {
   const [canvasFilter, setCanvasFilter] = useState<FilterCategory>('All');
   const [filterOpen, setFilterOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -32,6 +33,15 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
+  const cursorBadgeRef = useRef<HTMLDivElement>(null);
+  const cursorPhysicsRef = useRef({
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+    initialized: false,
+    rafId: 0
+  });
 
   const physicsRef = useRef({
     x: 0,
@@ -64,18 +74,18 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
         if (worldRef.current) worldRef.current.style.transform = '';
         return;
       }
-      if (!p.dragging && (Math.abs(p.vx) > 0.1 || Math.abs(p.vy) > 0.1)) {
+      if (!p.dragging && (Math.abs(p.vx) > 0.08 || Math.abs(p.vy) > 0.08)) {
         p.targetX = clamp(p.targetX + p.vx, minX, maxX);
         p.targetY = clamp(p.targetY + p.vy, minY, maxY);
-        p.vx *= 0.91;
-        p.vy *= 0.91;
+        p.vx *= 0.935;
+        p.vy *= 0.935;
       }
-      const ease = reduced ? 1 : 0.14;
+      const ease = reduced ? 1 : 0.095;
       p.x += (p.targetX - p.x) * ease;
       p.y += (p.targetY - p.y) * ease;
 
       if (worldRef.current) {
-        worldRef.current.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+        worldRef.current.style.transform = `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0)`;
       }
       const rx = Math.round(-p.x);
       const ry = Math.round(-p.y);
@@ -83,10 +93,10 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
 
       const moving =
         p.dragging ||
-        Math.abs(p.targetX - p.x) > 0.25 ||
-        Math.abs(p.targetY - p.y) > 0.25 ||
-        Math.abs(p.vx) > 0.12 ||
-        Math.abs(p.vy) > 0.12;
+        Math.abs(p.targetX - p.x) > 0.18 ||
+        Math.abs(p.targetY - p.y) > 0.18 ||
+        Math.abs(p.vx) > 0.08 ||
+        Math.abs(p.vy) > 0.08;
 
       if (moving) {
         p.rafId = requestAnimationFrame(tick);
@@ -162,8 +172,28 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', onGlobalKey);
       if (physicsRef.current.rafId) cancelAnimationFrame(physicsRef.current.rafId);
+      if (cursorPhysicsRef.current.rafId) cancelAnimationFrame(cursorPhysicsRef.current.rafId);
     };
   }, []);
+
+  const wakeCursorLoop = () => {
+    const c = cursorPhysicsRef.current;
+    if (c.rafId || window.innerWidth < 1024) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tick = () => {
+      c.rafId = 0;
+      const ease = reduced ? 1 : 0.2;
+      c.x += (c.targetX - c.x) * ease;
+      c.y += (c.targetY - c.y) * ease;
+      if (cursorBadgeRef.current) {
+        cursorBadgeRef.current.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      }
+      if (Math.abs(c.targetX - c.x) > 0.35 || Math.abs(c.targetY - c.y) > 0.35) {
+        c.rafId = requestAnimationFrame(tick);
+      }
+    };
+    c.rafId = requestAnimationFrame(tick);
+  };
 
   const handleFilterSelect = (cat: FilterCategory) => {
     setCanvasFilter(cat);
@@ -185,9 +215,27 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
       <div
         ref={viewportRef}
         id="studio-viewport"
-        className={`studio-viewport${isDragging ? ' is-dragging' : ''}`}
+        className={`studio-viewport${isDragging ? ' is-dragging' : ''}${activeInspectId ? ' is-inspecting' : ''}`}
         tabIndex={0}
         aria-label="Interactive archive studio floor. Drag or use arrow keys to pan across garments, click any piece to inspect."
+        onPointerMove={(e) => {
+          if (window.innerWidth < 1024 || !viewportRef.current) return;
+          const rect = viewportRef.current.getBoundingClientRect();
+          const cx = e.clientX - rect.left;
+          const cy = e.clientY - rect.top;
+          const c = cursorPhysicsRef.current;
+          c.targetX = cx;
+          c.targetY = cy;
+          if (!c.initialized) {
+            c.x = cx;
+            c.y = cy;
+            c.initialized = true;
+          }
+          wakeCursorLoop();
+        }}
+        onPointerLeave={() => {
+          setHoveredId(null);
+        }}
         onPointerDown={(e) => {
           if (window.innerWidth < 1024) return;
           if ((e.target as Element).closest('.studio-hud-bottom')) return;
@@ -301,6 +349,16 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
               );
             })}
           </div>
+        </div>
+
+        <div
+          ref={cursorBadgeRef}
+          className={`studio-plus-cursor${hoveredId && !isDragging && !activeInspectId ? ' is-visible' : ''}`}
+          aria-hidden="true"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </div>
 
         <div className="studio-hud-bottom">

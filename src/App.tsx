@@ -181,7 +181,11 @@ export function App() {
       />
 
       <main id="main-content">
-        <StudioFloor garments={GARMENTS} onInspectGarment={handleInspectGarment} />
+        <StudioFloor
+          garments={GARMENTS}
+          activeInspectId={inspectedId}
+          onInspectGarment={handleInspectGarment}
+        />
 
         <DropsCatalog
           garments={GARMENTS}

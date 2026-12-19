@@ -539,6 +539,17 @@ select:disabled {
   display: none;
 }
 
+.studio-plus-cursor {
+  display: none;
+}
+
+.studio-viewport.is-inspecting .studio-hud-bottom,
+.studio-viewport.is-inspecting .studio-origin-mark,
+.studio-viewport.is-inspecting .studio-pieces-layer {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
 /* Bottom Cobalt Filter HUD (inmysho.es frame_01 / frame_13 / frame_18) */
 .studio-hud-bottom {
   position: relative;
@@ -910,6 +921,8 @@ dialog.split-detail-dialog::backdrop {
 
 .detail-title-stack {
   margin: 0;
+  width: fit-content;
+  max-width: 100%;
   font-family: var(--font-sans);
   font-size: clamp(2.125rem, 4.2vw, 3.65rem);
   font-weight: 500;
@@ -2699,45 +2712,44 @@ dialog.kiln-drawer {
   transform: translate(-50%, calc(-50% + 18px)) rotate(var(--grot, 0deg)) scale(0.95);
 }
 
-/* Split detail modal smooth bidirectional FLIP enter & exit animations */
+/* Split detail modal: 3-act inmysho.es choreography + bidirectional FLIP */
+.detail-hero-backdrop {
+  display: none;
+}
+
 dialog.split-detail-dialog[open] {
-  background: transparent;
+  background: var(--ground-gallery);
+  transition: background-color 320ms ease;
 }
 
 dialog.split-detail-dialog[open] .split-detail-media {
-  animation: kilnDetailMediaBgIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  position: relative;
+  z-index: 4;
+  background: transparent;
 }
 
 dialog.split-detail-dialog[open] .split-detail-panel {
-  animation: kilnSlidePanelIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  position: relative;
+  z-index: 5;
 }
 
-dialog.split-detail-dialog[open] .detail-chrome-fade {
-  animation: kilnDetailStaggerIn 340ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+dialog.split-detail-dialog.is-closing {
+  background: transparent;
 }
-
-dialog.split-detail-dialog[open] .detail-stagger {
-  animation: kilnDetailStaggerIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-dialog.split-detail-dialog[open] .detail-stagger-1 { animation-delay: 110ms; }
-dialog.split-detail-dialog[open] .detail-stagger-2 { animation-delay: 160ms; }
-dialog.split-detail-dialog[open] .detail-stagger-3 { animation-delay: 210ms; }
-dialog.split-detail-dialog[open] .detail-stagger-4 { animation-delay: 260ms; }
-dialog.split-detail-dialog[open] .detail-stagger-5 { animation-delay: 310ms; }
 
 dialog.split-detail-dialog.is-closing .split-detail-panel {
-  animation: kilnSlidePanelOut 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  transform: translateX(100%);
+  transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 dialog.split-detail-dialog.is-closing .detail-chrome-fade {
   opacity: 0;
-  transition: opacity 160ms ease;
+  transition: opacity 150ms ease;
 }
 
-dialog.split-detail-dialog.is-closing .split-detail-media {
-  background: transparent;
-  transition: background-color 300ms ease;
+dialog.split-detail-dialog.is-closing .detail-hero-backdrop {
+  opacity: 0;
+  transition: opacity 140ms ease;
 }
 
 .anim-editorial-glide {
@@ -2915,6 +2927,34 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
     height: 0;
   }
 
+  .studio-plus-cursor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 20;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--ink-white);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.4;
+    box-shadow: 0 10px 24px rgba(20, 56, 214, 0.34);
+    will-change: transform, opacity;
+    transition:
+      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      scale 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .studio-plus-cursor.is-visible {
+    opacity: 1;
+    scale: 1;
+  }
+
   .canvas-garment {
     position: absolute;
     left: var(--gx, 0px);
@@ -2984,7 +3024,63 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
     margin-top: 0;
   }
 
-  /* Split-Screen Product Detail Desktop 55% / 45% (frame_07 / frame_11) */
+  /* Split-Screen Product Detail Desktop 56% / 44% + 3-Act Editorial Choreography */
+  .detail-hero-backdrop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    padding: 0 4vw;
+    pointer-events: none;
+  }
+
+  .detail-hero-backdrop-title {
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: clamp(3.75rem, 8.2vw, 7.25rem);
+    font-weight: 500;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--ink-primary);
+    will-change: transform, opacity;
+  }
+
+  .detail-hero-line {
+    display: block;
+    overflow: hidden;
+    padding: 0.03em 0;
+  }
+
+  .detail-hero-line-inner {
+    display: block;
+    transform: translateY(115%);
+    opacity: 0;
+    transition:
+      transform 520ms cubic-bezier(0.19, 1, 0.22, 1),
+      opacity 300ms ease;
+  }
+
+  .detail-hero-line-1 { transition-delay: 0ms; }
+  .detail-hero-line-2 { transition-delay: 75ms; }
+  .detail-hero-line-3 { transition-delay: 150ms; }
+
+  dialog.split-detail-dialog[data-phase="headline"] .detail-hero-line-inner,
+  dialog.split-detail-dialog[data-phase="split"] .detail-hero-line-inner {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+
+  dialog.split-detail-dialog[data-phase="split"] .detail-hero-backdrop {
+    z-index: 6;
+  }
+
+  dialog.split-detail-dialog[data-phase="split"] .detail-hero-backdrop-title {
+    opacity: 0;
+  }
+
   .split-detail-layout {
     grid-template-columns: 56fr 44fr;
     overflow: hidden;
@@ -2993,6 +3089,11 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
   .split-detail-media {
     height: 100dvh;
     padding: 64px 48px 64px 92px;
+    overflow: visible;
+  }
+
+  .split-detail-media.is-zoom-active {
+    overflow: hidden;
   }
 
   .detail-stage-frame img {
@@ -3004,7 +3105,52 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
     overflow-y: auto;
     padding: 104px clamp(32px, 4.5vw, 64px) 56px;
     justify-content: flex-start;
+    transform: translateX(100%);
+    transition: transform 700ms cubic-bezier(0.19, 1, 0.22, 1);
   }
+
+  dialog.split-detail-dialog[data-phase="split"] .split-detail-panel {
+    transform: translateX(0);
+  }
+
+  dialog.split-detail-dialog[data-phase="center"] .detail-panel-title-wrap,
+  dialog.split-detail-dialog[data-phase="headline"] .detail-panel-title-wrap {
+    opacity: 0;
+  }
+
+  dialog.split-detail-dialog[data-phase="split"] .detail-panel-title-wrap {
+    opacity: 1;
+    transition: opacity 240ms ease 460ms;
+  }
+
+  dialog.split-detail-dialog[data-phase="center"] .detail-chrome-fade,
+  dialog.split-detail-dialog[data-phase="headline"] .detail-chrome-fade,
+  dialog.split-detail-dialog[data-phase="center"] .detail-stagger,
+  dialog.split-detail-dialog[data-phase="headline"] .detail-stagger {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  dialog.split-detail-dialog[data-phase="split"] .detail-chrome-fade {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 360ms ease 260ms,
+      transform 440ms cubic-bezier(0.19, 1, 0.22, 1) 260ms;
+  }
+
+  dialog.split-detail-dialog[data-phase="split"] .detail-stagger {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 420ms ease,
+      transform 520ms cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  dialog.split-detail-dialog[data-phase="split"] .detail-stagger-2 { transition-delay: 300ms; }
+  dialog.split-detail-dialog[data-phase="split"] .detail-stagger-3 { transition-delay: 365ms; }
+  dialog.split-detail-dialog[data-phase="split"] .detail-stagger-4 { transition-delay: 430ms; }
+  dialog.split-detail-dialog[data-phase="split"] .detail-stagger-5 { transition-delay: 495ms; }
 
   /* Watts Pet 50/50 Split Flagship Drops */
   .split-drop-card {
@@ -3131,6 +3277,21 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
   dialog.kiln-dialog {
     animation: none !important;
     transition: none !important;
+  }
+
+  .studio-plus-cursor,
+  .detail-hero-backdrop {
+    display: none !important;
+  }
+
+  dialog.split-detail-dialog .split-detail-panel,
+  dialog.split-detail-dialog .detail-panel-title-wrap,
+  dialog.split-detail-dialog .detail-chrome-fade,
+  dialog.split-detail-dialog .detail-stagger {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
   }
 
   .reveal-clip > *,
