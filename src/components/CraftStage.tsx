@@ -5,7 +5,7 @@ interface CraftStageProps {
   angles: StageAngle[];
   motionPaused: boolean;
   onToggleMotion: () => void;
-  onInspectShell: (triggerEl: HTMLElement | null) => void;
+  onInspectShell: (triggerEl: HTMLElement | null, sourceImgEl: HTMLImageElement | null) => void;
 }
 
 function clamp01(v: number): number {
@@ -27,26 +27,26 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
   const topTypeRef = useRef<HTMLSpanElement>(null);
   const bottomTypeRef = useRef<HTMLSpanElement>(null);
   const rigRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const loupeRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   const animRef = useRef({
     target: 0,
     current: 0,
+    velocity: 0,
     manualLock: false,
     dragging: false,
     startX: 0,
+    lastX: 0,
+    travel: 0,
     startTarget: 0,
     rafId: 0
   });
 
   const applyVisualFrame = (p: number, isStatic: boolean) => {
-    // 3-beat continuous choreography across p in [0, 1]
-    // Beat 1 (0.0 -> 0.35): Full angled entry
-    // Beat 2 (0.35 -> 0.72): Dramatic close-up zoom onto storm snaps + macro loupe reveal
-    // Beat 3 (0.72 -> 1.0): Full architectural silhouette pull-back with rim shadow sweep
-    const toHardware = smoothstep(0.18, 0.5, p);
-    const toSilhouette = smoothstep(0.58, 0.9, p);
+    const toHardware = smoothstep(0.16, 0.5, p);
+    const toSilhouette = smoothstep(0.56, 0.9, p);
 
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = `scaleY(${Math.max(0.06, p).toFixed(4)})`;
@@ -77,12 +77,12 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
       bottomTypeRef.current.style.transform = `translate3d(${botX.toFixed(2)}%, 0, 0)`;
     }
 
-    // Garment smooth arc: angled full view -> close-up hardware zoom -> crisp cut pullback
+    // Continuous smooth arc: angled entry -> 1.18x hardware inspect -> crisp silhouette pullback
     const scale = lerp(lerp(0.95, 1.18, toHardware), 1.02, toSilhouette);
     const tx = lerp(lerp(-3, 2, toHardware), -1, toSilhouette);
     const ty = lerp(lerp(2, 4, toHardware), 1, toSilhouette);
-    const rotZ = lerp(lerp(-7, 2.5, toHardware), 5.5, toSilhouette);
-    const rotY = lerp(lerp(-14, 4, toHardware), 14, toSilhouette);
+    const rotZ = lerp(lerp(-6.5, 2.2, toHardware), 5.2, toSilhouette);
+    const rotY = lerp(lerp(-13, 3.5, toHardware), 13, toSilhouette);
     const shadowX = lerp(-24, 24, p);
     const shadowY = lerp(32, 22, toHardware);
 
@@ -91,14 +91,14 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
       rigRef.current.style.filter = `drop-shadow(${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 36px rgba(2, 6, 18, 0.65))`;
     }
 
-    // Macro fabric detail loupe fades and glides in during Hardware beat (p ~ 0.30..0.70)
-    const loupeIn = smoothstep(0.26, 0.44, p);
-    const loupeOut = 1 - smoothstep(0.62, 0.78, p);
+    // Macro fabric detail loupe glides smoothly during Hardware beat
+    const loupeIn = smoothstep(0.24, 0.44, p);
+    const loupeOut = 1 - smoothstep(0.62, 0.8, p);
     const loupeAlpha = Math.max(0, Math.min(1, loupeIn * loupeOut));
-    const loupeY = lerp(22, 0, loupeIn) + lerp(0, -16, 1 - loupeOut);
+    const loupeY = lerp(20, 0, loupeIn) + lerp(0, -14, 1 - loupeOut);
     if (loupeRef.current) {
       loupeRef.current.style.opacity = loupeAlpha.toFixed(3);
-      loupeRef.current.style.transform = `translate3d(0, ${loupeY.toFixed(1)}px, 0) scale(${lerp(0.92, 1, loupeAlpha).toFixed(3)})`;
+      loupeRef.current.style.transform = `translate3d(0, ${loupeY.toFixed(1)}px, 0) scale(${lerp(0.93, 1, loupeAlpha).toFixed(3)})`;
     }
   };
 
@@ -110,12 +110,18 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
 
     const tick = () => {
       a.rafId = 0;
+      if (!a.dragging && Math.abs(a.velocity) > 0.0002) {
+        a.target = clamp01(a.target + a.velocity);
+        a.velocity *= 0.88;
+      }
+
       const diff = a.target - a.current;
-      if (isStatic || Math.abs(diff) < 0.0008) {
+      if (isStatic || (Math.abs(diff) < 0.0004 && Math.abs(a.velocity) <= 0.0002)) {
         a.current = a.target;
+        a.velocity = 0;
       } else {
-        // Smooth 60fps exponential spring-lerp
-        a.current += diff * 0.11;
+        // Silky cinema damping for fluid scroll & drag follow-through
+        a.current += diff * 0.085;
       }
 
       applyVisualFrame(a.current, isStatic);
@@ -123,7 +129,7 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
       const nextIdx = a.current < 0.34 ? 0 : a.current < 0.68 ? 1 : 2;
       setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
 
-      if (!isStatic && Math.abs(a.target - a.current) >= 0.0008) {
+      if (!isStatic && (Math.abs(a.target - a.current) >= 0.0004 || Math.abs(a.velocity) > 0.0002)) {
         a.rafId = requestAnimationFrame(tick);
       }
     };
@@ -139,6 +145,7 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
       const scrollable = Math.max(1, rect.height - window.innerHeight);
       if (rect.top <= 0 && rect.bottom >= window.innerHeight) {
         animRef.current.manualLock = false;
+        animRef.current.velocity = 0;
         animRef.current.target = clamp01(-rect.top / scrollable);
         wakeLoop();
       } else if (rect.top > 0 && !animRef.current.manualLock) {
@@ -161,6 +168,7 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
   const jumpToBeat = (idx: number) => {
     const targets = [0.06, 0.5, 0.94];
     animRef.current.manualLock = true;
+    animRef.current.velocity = 0;
     animRef.current.target = targets[idx] ?? 0;
     setActiveIndex(idx);
     wakeLoop();
@@ -177,14 +185,12 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
     >
       <div ref={trackRef} className="stage-scroll-track" id="stage-scroll-track">
         <div className="stage-sticky-frame">
-          {/* Full-bleed kinetic background display type (zero boxed container) */}
           <div className="craft-backdrop-type" aria-hidden="true">
             <span ref={topTypeRef}>HEAVY WEIGHT · 12 OZ</span>
             <span ref={bottomTypeRef}>COBALT DRY WAXED</span>
           </div>
 
           <div className="container craft-editorial-shell">
-            {/* Compact Top Editorial Rail (never clips on 100svh) */}
             <div className="craft-top-rail">
               <div className="craft-title-cluster">
                 <span className="mono-code craft-kicker">LOT-014 · Construction Study</span>
@@ -204,27 +210,39 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
               </button>
             </div>
 
-            {/* Borderless Split Composition: Free-Floating Garment Left | Minimal Editorial Dossier Right */}
             <div className="craft-stage-grid">
               <div
                 className="craft-garment-column"
-                aria-label="Interactive garment construction preview. Drag horizontally to scrub angles."
+                aria-label="Interactive garment construction preview. Drag horizontally to scrub angles or click jacket to inspect."
                 onPointerDown={(e) => {
                   if (motionPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                   e.currentTarget.setPointerCapture(e.pointerId);
                   animRef.current.dragging = true;
                   animRef.current.manualLock = true;
                   animRef.current.startX = e.clientX;
+                  animRef.current.lastX = e.clientX;
+                  animRef.current.travel = 0;
+                  animRef.current.velocity = 0;
                   animRef.current.startTarget = animRef.current.current;
                 }}
                 onPointerMove={(e) => {
                   if (!animRef.current.dragging) return;
-                  const dx = e.clientX - animRef.current.startX;
-                  animRef.current.target = clamp01(animRef.current.startTarget + dx / 360);
+                  const stepDx = e.clientX - animRef.current.lastX;
+                  animRef.current.lastX = e.clientX;
+                  animRef.current.travel += Math.abs(stepDx);
+                  const totalDx = e.clientX - animRef.current.startX;
+                  animRef.current.target = clamp01(animRef.current.startTarget + totalDx / 380);
+                  animRef.current.velocity = stepDx / 1100;
                   wakeLoop();
                 }}
-                onPointerUp={() => {
+                onPointerUp={(e) => {
+                  const wasClick = animRef.current.travel < 6;
                   animRef.current.dragging = false;
+                  if (wasClick) {
+                    onInspectShell(e.currentTarget, imgRef.current);
+                  } else {
+                    wakeLoop();
+                  }
                 }}
                 onPointerCancel={() => {
                   animRef.current.dragging = false;
@@ -232,6 +250,7 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
               >
                 <div ref={rigRef} className="craft-garment-rig" id="stage-garment-rig">
                   <img
+                    ref={imgRef}
                     src="assets/garment-shell.png"
                     alt="Cobalt Waxed Field Shell moving through three construction studies"
                     width={720}
@@ -241,7 +260,6 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
                   />
                 </div>
 
-                {/* Floating Macro Loupe pinned to the storm pocket during Beat 02 */}
                 <div ref={loupeRef} className="craft-macro-loupe" aria-hidden="true">
                   <img src="assets/swatch-waxed.jpg" alt="" width={112} height={112} loading="lazy" />
                   <span className="mono-code">15 MM OXIDE SNAP</span>
@@ -249,7 +267,6 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
               </div>
 
               <div className="craft-dossier-column">
-                {/* Vertical Architectural Chapter Index (replaces SaaS tabs) */}
                 <div className="craft-chapter-rail">
                   <div className="craft-vertical-track" aria-hidden="true">
                     <div ref={progressBarRef} className="craft-vertical-fill" />
@@ -277,7 +294,7 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
                   </div>
                 </div>
 
-                <div key={active.code} className="craft-copy-block anim-content-shift" aria-live="polite">
+                <div key={active.code} className="craft-copy-block anim-editorial-glide" aria-live="polite">
                   <p className="mono-code craft-active-code">{active.code}</p>
                   <h3 className="craft-angle-heading">{active.title}</h3>
                   <p className="craft-angle-body">{active.body}</p>
@@ -288,7 +305,7 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
                   <button
                     type="button"
                     className="btn-primary"
-                    onClick={(e) => onInspectShell(e.currentTarget)}
+                    onClick={(e) => onInspectShell(e.currentTarget, imgRef.current)}
                   >
                     Inspect LOT-014 sizing
                   </button>

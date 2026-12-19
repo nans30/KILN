@@ -17,6 +17,7 @@ export function App() {
 
   const [inspectedId, setInspectedId] = useState<string | null>(null);
   const [sourceRect, setSourceRect] = useState<DOMRect | null>(null);
+  const [sourceImgEl, setSourceImgEl] = useState<HTMLImageElement | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -131,10 +132,11 @@ export function App() {
   const handleInspectGarment = (
     garmentId: string,
     triggerEl: HTMLElement | null,
-    sourceImgEl: HTMLImageElement | null
+    imgEl: HTMLImageElement | null
   ) => {
     lastTriggerRef.current = triggerEl;
-    setSourceRect(sourceImgEl ? sourceImgEl.getBoundingClientRect() : null);
+    setSourceImgEl(imgEl);
+    setSourceRect(imgEl ? imgEl.getBoundingClientRect() : null);
     setInspectedId(garmentId);
   };
 
@@ -188,7 +190,7 @@ export function App() {
           angles={STAGE_ANGLES}
           motionPaused={motionPaused}
           onToggleMotion={() => setMotionPaused((prev) => !prev)}
-          onInspectShell={(trigger) => handleInspectGarment('lot-014-shell', trigger, null)}
+          onInspectShell={(trigger, img) => handleInspectGarment('lot-014-shell', trigger, img)}
         />
 
         <MaterialsInspector materials={MATERIALS} />
@@ -201,9 +203,11 @@ export function App() {
       <SplitDetailModal
         garment={inspectedGarment}
         sourceRect={sourceRect}
+        sourceImgRef={sourceImgEl}
         motionPaused={motionPaused}
         onClose={() => {
           setInspectedId(null);
+          setSourceImgEl(null);
           restoreFocus();
         }}
         onAddToCart={(garmentId, size) => {

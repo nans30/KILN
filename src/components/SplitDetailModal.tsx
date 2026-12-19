@@ -4,6 +4,7 @@ import type { Garment } from '../types';
 interface SplitDetailModalProps {
   garment: Garment | null;
   sourceRect: DOMRect | null;
+  sourceImgRef: HTMLImageElement | null;
   motionPaused: boolean;
   onClose: () => void;
   onAddToCart: (garmentId: string, size: string) => void;
@@ -12,6 +13,7 @@ interface SplitDetailModalProps {
 export function SplitDetailModal({
   garment,
   sourceRect,
+  sourceImgRef,
   motionPaused,
   onClose,
   onAddToCart
@@ -27,25 +29,48 @@ export function SplitDetailModal({
   const [closing, setClosing] = useState(false);
   const [swapTick, setSwapTick] = useState(0);
 
-  const requestAnimatedClose = () => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || motionPaused || closing) {
-      onClose();
-      return;
-    }
-    setClosing(true);
-    window.setTimeout(() => {
-      setClosing(false);
-      onClose();
-    }, 200);
-  };
-
   const formatMeasure = (raw: string): string => {
     if (unit === 'cm') return raw;
     return raw.replace(/(\d+(?:\.\d+)?)\s*cm/gi, (_, num: string) => {
       const inches = (parseFloat(num) / 2.54).toFixed(1);
       return `${inches} in`;
     });
+  };
+
+  const requestAnimatedClose = () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || motionPaused || closing) {
+      onClose();
+      return;
+    }
+
+    setZoomed(false);
+    setClosing(true);
+
+    // Reverse FLIP fly-back toward the live origin garment on screen
+    const destImg = mainImgRef.current;
+    const targetRect =
+      sourceImgRef && document.contains(sourceImgRef)
+        ? sourceImgRef.getBoundingClientRect()
+        : sourceRect;
+
+    if (destImg && targetRect && targetRect.width > 0 && photoMode === 'cutout') {
+      const curRect = destImg.getBoundingClientRect();
+      if (curRect.width > 0) {
+        const dx = targetRect.left + targetRect.width / 2 - (curRect.left + curRect.width / 2);
+        const dy = targetRect.top + targetRect.height / 2 - (curRect.top + curRect.height / 2);
+        const scale = Math.max(0.32, Math.min(1.25, targetRect.width / curRect.width));
+
+        destImg.style.transition = 'transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease';
+        destImg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+        destImg.style.opacity = '0.25';
+      }
+    }
+
+    window.setTimeout(() => {
+      setClosing(false);
+      onClose();
+    }, 340);
   };
 
   useEffect(() => {
@@ -57,6 +82,7 @@ export function SplitDetailModal({
       setSelectedSize(garment.sizes[1] ?? garment.sizes[0] ?? 'M');
       setPhotoMode('cutout');
       setZoomed(false);
+      setZoomOrigin('50% 50%');
       setSwapTick(0);
 
       if (!dialog.open) {
@@ -66,22 +92,36 @@ export function SplitDetailModal({
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const destImg = mainImgRef.current;
 
+      if (destImg) {
+        destImg.style.opacity = '1';
+      }
+
       if (sourceRect && destImg && !reduced && !motionPaused) {
         requestAnimationFrame(() => {
           const lastRect = destImg.getBoundingClientRect();
           if (lastRect.width > 0 && sourceRect.width > 0) {
             const dx = sourceRect.left + sourceRect.width / 2 - (lastRect.left + lastRect.width / 2);
             const dy = sourceRect.top + sourceRect.height / 2 - (lastRect.top + lastRect.height / 2);
-            const scale = Math.max(0.35, Math.min(1.35, sourceRect.width / lastRect.width));
+            const scale = Math.max(0.35, Math.min(1.3, sourceRect.width / lastRect.width));
 
             destImg.style.transition = 'none';
-            destImg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+            destImg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale}) rotate(-3deg)`;
             destImg.getBoundingClientRect();
             requestAnimationFrame(() => {
-              destImg.style.transition = 'transform 420ms cubic-bezier(0.2, 0, 0, 1)';
-              destImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+              destImg.style.transition = 'transform 540ms cubic-bezier(0.22, 1, 0.36, 1)';
+              destImg.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
             });
           }
+        });
+      } else if (destImg && !reduced && !motionPaused) {
+        destImg.style.transition = 'none';
+        destImg.style.transform = 'translate3d(0, 26px, 0) scale(0.92)';
+        destImg.style.opacity = '0';
+        destImg.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          destImg.style.transition = 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease';
+          destImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          destImg.style.opacity = '1';
         });
       }
 
@@ -89,7 +129,7 @@ export function SplitDetailModal({
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [garment, sourceRect, motionPaused]);
+  }, [garment, sourceRect, sourceImgRef, motionPaused]);
 
   const showingMacro = photoMode === 'macro';
 
@@ -107,11 +147,11 @@ export function SplitDetailModal({
       {garment && (
         <div className="split-detail-layout">
           <div className="split-detail-media">
-            <button type="button" className="detail-back-btn" onClick={requestAnimatedClose}>
+            <button type="button" className="detail-back-btn detail-chrome-fade" onClick={requestAnimatedClose}>
               back
             </button>
 
-            <div className="detail-thumb-rail" role="group" aria-label="Switch garment photo view">
+            <div className="detail-thumb-rail detail-chrome-fade" role="group" aria-label="Switch garment photo view">
               <button
                 type="button"
                 className="detail-thumb-btn"
@@ -174,7 +214,7 @@ export function SplitDetailModal({
 
             <button
               type="button"
-              className="detail-zoom-btn"
+              className="detail-zoom-btn detail-chrome-fade"
               id="detail-zoom-btn"
               aria-pressed={zoomed}
               aria-label="Toggle 1.85x fabric zoom"
@@ -188,7 +228,7 @@ export function SplitDetailModal({
           </div>
 
           <div className="split-detail-panel">
-            <div>
+            <div className="detail-stagger detail-stagger-1">
               <h2 id="detail-title" className="detail-title-stack">
                 {garment.titleLines[0]}
                 <br />
@@ -197,9 +237,9 @@ export function SplitDetailModal({
               </h2>
             </div>
 
-            <p className="detail-story-line">&ldquo;{garment.storyLine}&rdquo;</p>
+            <p className="detail-story-line detail-stagger detail-stagger-2">&ldquo;{garment.storyLine}&rdquo;</p>
 
-            <dl className="detail-spec-grid">
+            <dl className="detail-spec-grid detail-stagger detail-stagger-3">
               <div className="detail-spec-row">
                 <dt>Lot</dt>
                 <dd>{garment.lot}</dd>
@@ -226,7 +266,7 @@ export function SplitDetailModal({
               </div>
             </dl>
 
-            <div>
+            <div className="detail-stagger detail-stagger-4">
               <p className="field-label" style={{ margin: '0 0 8px' }}>
                 Select size
               </p>
@@ -246,7 +286,7 @@ export function SplitDetailModal({
               </div>
             </div>
 
-            <div className="detail-accordions">
+            <div className="detail-accordions detail-stagger detail-stagger-4">
               <details className="detail-accordion">
                 <summary>CONDITION</summary>
                 <div className="detail-accordion-content">{garment.summary}</div>
@@ -305,7 +345,7 @@ export function SplitDetailModal({
               </details>
             </div>
 
-            <div className="detail-cta-row">
+            <div className="detail-cta-row detail-stagger detail-stagger-5">
               <button
                 type="button"
                 className="detail-add-btn"

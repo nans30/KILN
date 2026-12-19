@@ -2365,7 +2365,7 @@ dialog.kiln-drawer {
 @keyframes kilnSlidePanelIn {
   from {
     opacity: 0;
-    transform: translateX(36px);
+    transform: translateX(100%);
   }
   to {
     opacity: 1;
@@ -2380,7 +2380,40 @@ dialog.kiln-drawer {
   }
   to {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(100%);
+  }
+}
+
+@keyframes kilnDetailMediaBgIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kilnDetailStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kilnEditorialGlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
   }
 }
 
@@ -2526,22 +2559,53 @@ dialog.kiln-drawer {
   transform: translate(-50%, calc(-50% + 18px)) rotate(var(--grot, 0deg)) scale(0.95);
 }
 
-/* Split detail modal enter & closing animations */
-dialog.split-detail-dialog[open] .split-detail-panel {
-  animation: kilnSlidePanelIn 320ms var(--ease-standard) both;
+/* Split detail modal smooth bidirectional FLIP enter & exit animations */
+dialog.split-detail-dialog[open] {
+  background: transparent;
 }
 
+dialog.split-detail-dialog[open] .split-detail-media {
+  animation: kilnDetailMediaBgIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog.split-detail-dialog[open] .split-detail-panel {
+  animation: kilnSlidePanelIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog.split-detail-dialog[open] .detail-chrome-fade {
+  animation: kilnDetailStaggerIn 340ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+dialog.split-detail-dialog[open] .detail-stagger {
+  animation: kilnDetailStaggerIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog.split-detail-dialog[open] .detail-stagger-1 { animation-delay: 110ms; }
+dialog.split-detail-dialog[open] .detail-stagger-2 { animation-delay: 160ms; }
+dialog.split-detail-dialog[open] .detail-stagger-3 { animation-delay: 210ms; }
+dialog.split-detail-dialog[open] .detail-stagger-4 { animation-delay: 260ms; }
+dialog.split-detail-dialog[open] .detail-stagger-5 { animation-delay: 310ms; }
+
 dialog.split-detail-dialog.is-closing .split-detail-panel {
-  animation: kilnSlidePanelOut 200ms var(--ease-standard) forwards;
+  animation: kilnSlidePanelOut 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+dialog.split-detail-dialog.is-closing .detail-chrome-fade {
+  opacity: 0;
+  transition: opacity 160ms ease;
 }
 
 dialog.split-detail-dialog.is-closing .split-detail-media {
-  opacity: 0;
-  transition: opacity 200ms var(--ease-standard);
+  background: transparent;
+  transition: background-color 300ms ease;
+}
+
+.anim-editorial-glide {
+  animation: kilnEditorialGlide 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .detail-stage-frame img.is-swapping {
-  animation: kilnMediaSwap 200ms var(--ease-standard) both;
+  animation: kilnMediaSwap 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .detail-accordion[open] .detail-accordion-content {
@@ -2912,8 +2976,12 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
   .toast-banner,
   .canvas-filter-popover,
   .anim-content-shift,
+  .anim-editorial-glide,
   .anim-polaroid-swap,
   dialog.split-detail-dialog .split-detail-panel,
+  dialog.split-detail-dialog .split-detail-media,
+  dialog.split-detail-dialog .detail-stagger,
+  dialog.split-detail-dialog .detail-chrome-fade,
   dialog.kiln-drawer,
   dialog.kiln-dialog {
     animation: none !important;
