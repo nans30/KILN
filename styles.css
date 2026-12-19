@@ -69,7 +69,7 @@ select:disabled {
   outline-offset: 3px;
 }
 
-.section-espresso :focus-visible,
+.section-navy :focus-visible,
 .section-inspection :focus-visible,
 .site-footer :focus-visible {
   outline: 3px solid var(--ink-white);
@@ -494,9 +494,9 @@ select:disabled {
   justify-content: center;
   min-height: 46px;
   padding: 12px 26px;
-  border: 2px solid var(--core-terracotta);
+  border: 2px solid var(--core-cobalt);
   border-radius: var(--radius-pill);
-  background: var(--core-terracotta);
+  background: var(--core-cobalt);
   color: var(--ink-white);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
@@ -506,8 +506,8 @@ select:disabled {
 }
 
 .btn-primary:hover {
-  background: var(--core-terracotta-hover);
-  border-color: var(--core-terracotta-hover);
+  background: var(--core-cobalt-hover);
+  border-color: var(--core-cobalt-hover);
 }
 
 .btn-primary:active {
@@ -803,7 +803,7 @@ dialog.split-detail-dialog::backdrop {
   padding: 12px 28px;
   border: 0;
   border-radius: 10px;
-  background: var(--core-terracotta);
+  background: var(--core-cobalt);
   color: var(--ink-white);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
@@ -812,7 +812,7 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .detail-add-btn:hover {
-  background: var(--core-terracotta-hover);
+  background: var(--core-cobalt-hover);
 }
 
 .detail-add-btn:active {
@@ -997,8 +997,8 @@ dialog.split-detail-dialog::backdrop {
   overflow: hidden;
 }
 
-.split-drop-visual--terracotta {
-  background: var(--core-terracotta);
+.split-drop-visual--cobalt {
+  background: var(--core-cobalt);
   color: var(--ink-white);
 }
 
@@ -1020,8 +1020,8 @@ dialog.split-detail-dialog::backdrop {
   display: inline-block;
   padding: 8px 12px;
   border-radius: var(--radius-sharp);
-  background: var(--core-ochre-surface);
-  color: var(--core-espresso);
+  background: var(--core-ice-surface);
+  color: var(--core-navy);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;
@@ -1163,11 +1163,11 @@ dialog.split-detail-dialog::backdrop {
 }
 
 /* =========================================================
-   SECTION 3: SCROLL-CHOREOGRAPHED 3D STAGE (Hungry Tiger)
+   SECTION 3: SCROLL-CHOREOGRAPHED 3D STAGE (Abyssal Navy)
    ========================================================= */
-.section-espresso {
+.section-navy {
   position: relative;
-  background: var(--core-espresso);
+  background: var(--core-navy);
   color: var(--ink-on-dark);
   padding: var(--space-normal) 0;
 }
@@ -1189,7 +1189,7 @@ dialog.split-detail-dialog::backdrop {
   line-height: 0.88;
   letter-spacing: -0.03em;
   text-transform: uppercase;
-  color: var(--core-ochre);
+  color: var(--core-sky-display);
 }
 
 .motion-toggle-btn {
@@ -1199,7 +1199,7 @@ dialog.split-detail-dialog::backdrop {
   min-height: 44px;
   padding: 8px 16px;
   border-radius: var(--radius-sharp);
-  border: 1.5px solid var(--core-ochre);
+  border: 1.5px solid var(--core-sky-display);
   background: transparent;
   color: var(--ink-on-dark);
   font-family: var(--font-mono);
@@ -1209,8 +1209,8 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .motion-toggle-btn:hover {
-  background: var(--core-ochre);
-  color: var(--core-espresso);
+  background: var(--core-sky-display);
+  color: var(--core-navy);
 }
 
 .stage-layout {
@@ -1229,8 +1229,8 @@ dialog.split-detail-dialog::backdrop {
   min-height: 360px;
   padding: 24px;
   border-radius: var(--radius-card);
-  background: radial-gradient(circle at 50% 48%, var(--core-espresso-light) 0%, var(--core-espresso-deep) 74%);
-  border: 1px solid rgba(217, 155, 38, 0.25);
+  background: radial-gradient(circle at 50% 48%, var(--core-navy-light) 0%, var(--core-navy-deep) 74%);
+  border: 1px solid rgba(147, 197, 253, 0.28);
   overflow: hidden;
 }
 
@@ -1252,7 +1252,7 @@ dialog.split-detail-dialog::backdrop {
   line-height: 0.88;
   letter-spacing: -0.03em;
   text-transform: uppercase;
-  color: rgba(217, 155, 38, 0.16);
+  color: rgba(147, 197, 253, 0.16);
 }
 
 .stage-garment-rig {
@@ -1286,7 +1286,7 @@ dialog.split-detail-dialog::backdrop {
   min-height: 44px;
   padding: 8px 14px;
   border-radius: var(--radius-sharp);
-  border: 1.5px solid rgba(245, 233, 211, 0.35);
+  border: 1.5px solid rgba(226, 236, 255, 0.35);
   background: transparent;
   color: var(--ink-on-dark);
   font-family: var(--font-mono);
@@ -1295,13 +1295,13 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .stage-tab-btn:hover {
-  border-color: var(--core-ochre);
+  border-color: var(--core-sky-display);
 }
 
 .stage-tab-btn[aria-selected="true"] {
-  background: var(--core-ochre);
-  border-color: var(--core-ochre);
-  color: var(--core-espresso);
+  background: var(--core-sky-display);
+  border-color: var(--core-sky-display);
+  color: var(--core-navy);
   font-weight: 600;
 }
 
@@ -1312,7 +1312,7 @@ dialog.split-detail-dialog::backdrop {
   font-weight: 700;
   line-height: 0.98;
   text-transform: uppercase;
-  color: var(--core-ochre);
+  color: var(--core-sky-display);
 }
 
 .stage-angle-body {
@@ -1324,14 +1324,14 @@ dialog.split-detail-dialog::backdrop {
 
 .stage-angle-spec {
   padding-top: 14px;
-  border-top: 1px solid rgba(245, 233, 211, 0.22);
-  color: var(--core-ochre);
+  border-top: 1px solid rgba(226, 236, 255, 0.24);
+  color: var(--core-sky-display);
 }
 
 .stage-progress-track {
   width: 100%;
   height: 4px;
-  background: rgba(245, 233, 211, 0.2);
+  background: rgba(226, 236, 255, 0.2);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -1339,7 +1339,7 @@ dialog.split-detail-dialog::backdrop {
 .stage-progress-fill {
   height: 100%;
   width: 33.3%;
-  background: var(--core-ochre);
+  background: var(--core-sky-display);
   transition: width var(--dur-state) var(--ease-standard);
 }
 
@@ -1392,7 +1392,7 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .swatch-card[aria-pressed="true"] {
-  border-color: var(--core-terracotta);
+  border-color: var(--core-cobalt);
   background: var(--ground-gallery);
 }
 
@@ -1432,7 +1432,7 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .swatch-card[aria-pressed="true"] .swatch-plus {
-  background: var(--core-terracotta);
+  background: var(--core-cobalt);
   color: var(--ink-white);
 }
 
@@ -1552,7 +1552,7 @@ dialog.split-detail-dialog::backdrop {
 .timeline-range {
   width: 100%;
   min-height: 44px;
-  accent-color: var(--core-terracotta);
+  accent-color: var(--core-cobalt);
 }
 
 .timeline-ticks {
@@ -1581,13 +1581,13 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .tick-btn[aria-pressed="true"] {
-  background: var(--core-terracotta);
+  background: var(--core-cobalt);
   color: var(--ink-white);
   font-weight: 600;
 }
 
 /* =========================================================
-   SECTION 6: SCATTERED BREATHER + OCHRE MANIFESTO + INSPECTION LOG
+   SECTION 6: SCATTERED BREATHER + BLUEPRINT MANIFESTO + INSPECTION LOG
    ========================================================= */
 .section-breather {
   position: relative;
@@ -1636,14 +1636,14 @@ dialog.split-detail-dialog::backdrop {
   filter: drop-shadow(0 10px 14px rgba(17, 17, 16, 0.16));
 }
 
-/* Hungry Tiger Ochre Editorial Band */
-.section-ochre {
-  background: var(--core-ochre-surface);
-  color: var(--core-espresso);
+/* Glacier Blueprint Editorial Band */
+.section-blueprint {
+  background: var(--core-ice-surface);
+  color: var(--core-navy);
   padding: var(--space-normal) 0;
 }
 
-.ochre-heading {
+.blueprint-heading {
   margin: 0 0 28px;
   font-family: var(--font-display);
   font-size: var(--text-display-lg);
@@ -1653,23 +1653,23 @@ dialog.split-detail-dialog::backdrop {
   letter-spacing: -0.025em;
 }
 
-.ochre-pillars {
+.blueprint-pillars {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   padding-top: 24px;
-  border-top: 2px solid var(--core-espresso);
+  border-top: 2px solid var(--core-navy);
 }
 
-.ochre-pillar h3 {
+.blueprint-pillar h3 {
   margin: 0 0 8px;
   font-size: 1.25rem;
   font-weight: 700;
 }
 
-.ochre-pillar p {
+.blueprint-pillar p {
   margin: 0;
-  color: var(--core-espresso);
+  color: var(--core-navy);
   max-width: 40ch;
 }
 
@@ -1702,7 +1702,7 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .inspection-lead-tile {
-  background: var(--core-terracotta);
+  background: var(--core-cobalt);
   color: var(--ink-white);
   border-radius: var(--radius-card);
   padding: 28px;
@@ -1752,7 +1752,7 @@ dialog.split-detail-dialog::backdrop {
 }
 
 /* =========================================================
-   SECTION 7: DISPATCH SIGNUP & ROUNDED TERRACOTTA FOOTER
+   SECTION 7: DISPATCH SIGNUP & ROUNDED COBALT FOOTER
    ========================================================= */
 .footer-shell {
   background: var(--ground-ink);
@@ -1760,7 +1760,7 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .site-footer {
-  background: var(--core-terracotta);
+  background: var(--core-cobalt);
   color: var(--ink-white);
   border-radius: var(--radius-footer) var(--radius-footer) 0 0;
   padding: var(--space-normal) 0 18px;
@@ -1855,7 +1855,7 @@ dialog.split-detail-dialog::backdrop {
 }
 
 .dispatch-submit:hover {
-  background: var(--core-espresso-deep);
+  background: var(--core-navy);
 }
 
 .dispatch-submit:active {
@@ -2206,7 +2206,7 @@ dialog.kiln-drawer {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .ochre-pillars {
+  .blueprint-pillars {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -2380,7 +2380,7 @@ dialog.kiln-drawer {
   }
 
   /* Hungry Tiger Sticky Scroll Choreography Stage */
-  .section-espresso.is-scroll-active {
+  .section-navy.is-scroll-active {
     padding: 0;
   }
 

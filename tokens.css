@@ -1,38 +1,38 @@
-/* KILN Archive Design Tokens
+/* KILN Archive Full-Blue Design Tokens
  * Derived from DESIGN.md (Energy 3 / Rhythm 3 / Motion 3).
- * Every foreground/background pair verified >= 5.55:1 (WCAG AA normal text).
+ * Every foreground/background pair verified >= 6.80:1 (WCAG AA normal text).
  */
 
 :root {
-  /* Neutrals */
-  --ground-gallery: #E7E6E3;
-  --ground-paper: #FAF9F6;
-  --ground-ink: #111110;
-  --ink-primary: #111110;
-  --ink-muted: #4A4945;
-  --ink-on-dark: #F5E9D3;
+  /* Cool Architectural Neutrals */
+  --ground-gallery: #E8EBF0;
+  --ground-paper: #F8FAFC;
+  --ground-ink: #0B1220;
+  --ink-primary: #0B1220;
+  --ink-muted: #3D4B63;
+  --ink-on-dark: #E2ECFF;
   --ink-white: #FFFFFF;
-  --line-subtle: #C9C7C1;
-  --line-strong: #111110;
+  --line-subtle: #C5CFE0;
+  --line-strong: #0B1220;
 
-  /* Core Brand Palette (3 cores + 1 deliberate accent) */
-  --core-terracotta: #B83714;
-  --core-terracotta-hover: #9E2E10;
-  --core-espresso: #2D170E;
-  --core-espresso-light: #472517;
-  --core-espresso-deep: #1E0F09;
-  --core-ochre: #D99B26;
-  --core-ochre-surface: #E5A538;
+  /* Unified Full-Blue Core Palette */
+  --core-cobalt: #1438D6;
+  --core-cobalt-hover: #0E29A3;
+  --core-navy: #091533;
+  --core-navy-light: #132A63;
+  --core-navy-deep: #050D22;
+  --core-sky-display: #93C5FD;
+  --core-ice-surface: #C7DBFF;
 
-  /* Single Deliberate Accent (inmysho.es cobalt, capped to focal moments) */
+  /* Brand Accent (unified cobalt focal signal) */
   --accent-cobalt: #1438D6;
-  --accent-cobalt-hover: #0E2AA8;
+  --accent-cobalt-hover: #0E29A3;
 
-  /* Status tokens (always paired with text + icon, never color alone) */
-  --status-error-bg: #FDECE8;
-  --status-error-ink: #8C1D04;
-  --status-ok-bg: #E7F3EA;
-  --status-ok-ink: #144D24;
+  /* Status tokens (paired with text, never color alone) */
+  --status-error-bg: #FEE2E2;
+  --status-error-ink: #991B1B;
+  --status-ok-bg: #E0EDFF;
+  --status-ok-ink: #0E3A75;
 
   /* Typography */
   --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
