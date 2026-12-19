@@ -162,6 +162,9 @@ export function App() {
       <Header
         activeSection={activeSection}
         cartCount={cartCount}
+        toastMessage={toast}
+        onPauseToast={pauseToastDismiss}
+        onResumeToast={scheduleToastDismiss}
         onOpenCart={(trigger) => {
           lastTriggerRef.current = trigger;
           setCartOpen(true);
@@ -251,20 +254,6 @@ export function App() {
           setCart([]);
         }}
       />
-
-      <div
-        id="live-toast"
-        className="toast-banner"
-        role="status"
-        aria-live="polite"
-        hidden={!toast}
-        onMouseEnter={pauseToastDismiss}
-        onMouseLeave={scheduleToastDismiss}
-        onFocus={pauseToastDismiss}
-        onBlur={scheduleToastDismiss}
-      >
-        {toast}
-      </div>
     </>
   );
 }

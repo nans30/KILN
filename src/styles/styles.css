@@ -120,19 +120,19 @@ select:disabled {
 }
 
 /* =========================================================
-   HEADER & SINGLE GLASSMORPHISM FLOATING NAV (inmysho.es)
-   R-10 dose cap: strictly 1 glass element on desktop
+   DYNAMIC ISLAND NAVIGATION (Centered Morphing Capsule)
+   WCAG AA verified white and sky inks on midnight capsule (>= 10:1)
    ========================================================= */
 .site-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 90;
+  z-index: 95;
   padding: 14px var(--gutter);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   pointer-events: none;
 }
 
@@ -140,34 +140,264 @@ select:disabled {
   pointer-events: auto;
 }
 
-.header-brand-mini {
+.dynamic-island {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(11, 18, 32, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(147, 197, 253, 0.24);
+  color: var(--ink-white);
+  box-shadow: 0 14px 36px rgba(5, 13, 34, 0.32);
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms var(--ease-standard),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dynamic-island.is-expanded-hover {
+  transform: scale(1.022);
+  border-color: rgba(147, 197, 253, 0.44);
+  box-shadow: 0 20px 44px rgba(5, 13, 34, 0.42);
+}
+
+.dynamic-island :focus-visible,
+.mobile-island-bar :focus-visible {
+  outline: 2.5px solid var(--stage-display);
+  outline-offset: 2px;
+}
+
+.island-brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 12px 0 8px;
   border-radius: var(--radius-pill);
-  background: rgba(250, 249, 246, 0.94);
-  border: 1px solid var(--line-subtle);
-  color: var(--ink-primary);
+  color: var(--ink-white);
   text-decoration: none;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.25rem;
-  letter-spacing: 0.02em;
-  transition: transform var(--dur-instant) var(--ease-standard), border-color var(--dur-state) var(--ease-standard);
+  letter-spacing: 0.03em;
+  transition: background-color var(--dur-state) var(--ease-standard), transform var(--dur-instant) var(--ease-standard);
 }
 
-.header-brand-mini:hover {
-  border-color: var(--ink-primary);
+.island-brand:hover {
+  background: rgba(147, 197, 253, 0.14);
 }
 
-.header-brand-mini:active {
-  transform: translateY(1px);
+.island-brand:active {
+  transform: scale(0.97);
 }
 
-.brand-mini-mark {
-  color: var(--accent);
+.island-brand-mark {
+  color: var(--stage-display);
+}
+
+.island-compact-readout {
+  display: none;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--stage-display);
+  border-left: 1px solid rgba(147, 197, 253, 0.22);
+  border-right: 1px solid rgba(147, 197, 253, 0.22);
+  white-space: nowrap;
+}
+
+.island-nav-shell {
+  overflow: hidden;
+  max-width: 560px;
+  opacity: 1;
+  transition:
+    max-width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms var(--ease-standard);
+}
+
+.dynamic-island.is-compact .island-nav-shell {
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dynamic-island.is-compact .island-compact-readout {
+  display: inline-flex;
+}
+
+.dynamic-island.is-activity .island-nav-shell {
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.island-links-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+/* Liquid Sliding Hover & Active Pill inside Dynamic Island */
+.island-hover-pill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  z-index: 1;
+  border-radius: var(--radius-pill);
+  background: rgba(147, 197, 253, 0.18);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms var(--ease-standard),
+    opacity 180ms var(--ease-standard);
+}
+
+.island-hover-pill.is-ready {
+  opacity: 1;
+}
+
+.island-hover-pill.is-hovering {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.island-link {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-on-dark);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 180ms var(--ease-standard), transform var(--dur-instant) var(--ease-standard);
+}
+
+.island-link.is-active,
+.island-link.is-hovered {
+  color: var(--ink-white);
+  font-weight: 600;
+}
+
+.island-link:active {
+  transform: scale(0.96);
+}
+
+/* Integrated Live Activity Pill inside Dynamic Island */
+.island-activity-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  color: var(--ink-white);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: kilnContentShift 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.island-activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--stage-display);
+  flex-shrink: 0;
+}
+
+.island-cart-btn,
+.island-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink-white);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-state) var(--ease-standard),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.island-cart-btn:hover {
+  background: var(--accent-hover);
+  transform: scale(1.03);
+}
+
+.island-cart-btn:active,
+.island-menu-btn:active {
+  transform: scale(0.96);
+}
+
+.island-cart-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-white);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.island-cart-count.is-bumped {
+  animation: kilnBadgeBump 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.island-menu-btn {
+  background: rgba(147, 197, 253, 0.16);
+  color: var(--ink-white);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+}
+
+.island-menu-btn:hover {
+  background: rgba(147, 197, 253, 0.28);
+}
+
+/* Mobile Compact Dynamic Island Bar (< 1024px) */
+.mobile-island-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 380px);
+  padding: 6px 8px 6px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(11, 18, 32, 0.94);
+  border: 1px solid rgba(147, 197, 253, 0.24);
+  color: var(--ink-white);
+  box-shadow: 0 12px 28px rgba(5, 13, 34, 0.3);
+}
+
+.mobile-island-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .kbd-hint {
@@ -230,100 +460,10 @@ select:disabled {
   font-weight: 500;
 }
 
+/* Desktop Dynamic Island toggle inside >= 1024px */
 .unit-toggle-btn[aria-pressed="true"] {
   background: var(--ink-primary);
   color: var(--ink-white);
-}
-
-/* Desktop Floating Glass Pill Nav */
-.desktop-nav {
-  display: none;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(231, 230, 227, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(17, 17, 16, 0.16);
-}
-
-.nav-link,
-.nav-bag-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink-primary);
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color var(--dur-state) var(--ease-standard), color var(--dur-state) var(--ease-standard), transform var(--dur-instant) var(--ease-standard);
-}
-
-.nav-link:hover,
-.nav-bag-btn:hover {
-  background: rgba(17, 17, 16, 0.08);
-}
-
-.nav-link:active,
-.nav-bag-btn:active {
-  transform: translateY(1px);
-}
-
-.nav-link[aria-current="true"] {
-  color: var(--accent-cobalt);
-  font-weight: 700;
-}
-
-.nav-bag-btn {
-  gap: 4px;
-  font-weight: 600;
-}
-
-.bag-count {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--accent-cobalt);
-  vertical-align: super;
-}
-
-/* Mobile Compact Action Bar */
-.mobile-nav-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.mobile-bar-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--ink-primary);
-  background: var(--ground-paper);
-  color: var(--ink-primary);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition: background-color var(--dur-state) var(--ease-standard), transform var(--dur-instant) var(--ease-standard);
-}
-
-.mobile-bar-btn:hover {
-  background: var(--ground-gallery);
-}
-
-.mobile-bar-btn:active {
-  transform: translateY(1px);
 }
 
 /* =========================================================
@@ -2713,11 +2853,11 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
    DESKTOP STATE (>= 1024px): Full 3-Reference Synthesis
    ========================================================= */
 @media (min-width: 1024px) {
-  .desktop-nav {
+  .dynamic-island {
     display: inline-flex;
   }
 
-  .mobile-nav-controls {
+  .mobile-island-bar {
     display: none;
   }
 
@@ -2964,6 +3104,11 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
     padding: var(--space-normal) 0 !important;
   }
 
+  .dynamic-island,
+  .island-nav-shell,
+  .island-hover-pill,
+  .island-activity-banner,
+  .island-cart-count,
   .craft-garment-rig,
   .craft-backdrop-type span,
   .craft-macro-loupe,
