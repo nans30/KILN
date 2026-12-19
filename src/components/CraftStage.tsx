@@ -11,6 +11,9 @@ interface CraftStageProps {
 export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShell }: CraftStageProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState<number | null>(null);
+  const [manualOrbit, setManualOrbit] = useState<{ rotY: number; rotX: number } | null>(null);
+  const [orbiting, setOrbiting] = useState(false);
+  const orbitRef = useRef({ active: false, startX: 0, startY: 0, baseY: 0, baseX: 0 });
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,7 +51,9 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
   let rigTransform = 'none';
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!motionPaused && !reduced) {
-    if (scrollProgress !== null) {
+    if (manualOrbit) {
+      rigTransform = `rotateY(${manualOrbit.rotY.toFixed(1)}deg) rotateX(${manualOrbit.rotX.toFixed(1)}deg) scale(1.04)`;
+    } else if (scrollProgress !== null) {
       const rotY = -20 + scrollProgress * 42;
       const rotX = Math.sin(scrollProgress * Math.PI * 2) * 7;
       const rotZ = -5 + scrollProgress * 10;
@@ -95,7 +100,37 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
             </div>
 
             <div className="stage-layout">
-              <div className="stage-viewport">
+              <div
+                className={`stage-viewport${orbiting ? ' is-orbiting' : ''}`}
+                onPointerDown={(e) => {
+                  if (motionPaused || reduced) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  orbitRef.current = {
+                    active: true,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    baseY: manualOrbit?.rotY ?? active.transform.rotateY,
+                    baseX: manualOrbit?.rotX ?? active.transform.rotateX
+                  };
+                  setOrbiting(true);
+                }}
+                onPointerMove={(e) => {
+                  if (!orbitRef.current.active) return;
+                  const dx = e.clientX - orbitRef.current.startX;
+                  const dy = e.clientY - orbitRef.current.startY;
+                  const rotY = Math.max(-34, Math.min(34, orbitRef.current.baseY + dx * 0.24));
+                  const rotX = Math.max(-18, Math.min(18, orbitRef.current.baseX - dy * 0.16));
+                  setManualOrbit({ rotY, rotX });
+                }}
+                onPointerUp={() => {
+                  orbitRef.current.active = false;
+                  setOrbiting(false);
+                }}
+                onPointerCancel={() => {
+                  orbitRef.current.active = false;
+                  setOrbiting(false);
+                }}
+              >
                 <div className="stage-bg-type" aria-hidden="true">
                   <span>HEAVY WEIGHT</span>
                   <span>DRY WAXED</span>
@@ -107,8 +142,14 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
                     width={720}
                     height={909}
                     loading="lazy"
+                    draggable={false}
                   />
                 </div>
+                {!motionPaused && !reduced && (
+                  <span className="stage-orbit-hint mono-code" aria-hidden="true">
+                    Drag jacket to tilt 3D angle
+                  </span>
+                )}
               </div>
 
               <div className="stage-story-panel">
@@ -123,6 +164,7 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
                       onClick={() => {
                         setActiveIndex(a.index);
                         setScrollProgress(null);
+                        setManualOrbit(null);
                       }}
                     >
                       {a.code === '01 / WEAVE'

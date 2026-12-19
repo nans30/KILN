@@ -27,6 +27,18 @@ export function App() {
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
+  const scheduleToastDismiss = () => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(''), 3400);
+  };
+
+  const pauseToastDismiss = () => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+  };
+
   const restoreFocus = () => {
     const el = lastTriggerRef.current;
     if (el && document.contains(el)) {
@@ -36,9 +48,27 @@ export function App() {
 
   const showToast = (msg: string) => {
     setToast(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(''), 3200);
+    scheduleToastDismiss();
   };
+
+  useEffect(() => {
+    const onShortcut = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        const search = document.getElementById('drop-search');
+        search?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        search?.focus();
+      } else if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        setCartOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onShortcut);
+    return () => window.removeEventListener('keydown', onShortcut);
+  }, []);
 
   useEffect(() => {
     document.body.classList.toggle('motion-paused', motionPaused);
@@ -189,7 +219,17 @@ export function App() {
         }}
       />
 
-      <div id="live-toast" className="toast-banner" role="status" aria-live="polite" hidden={!toast}>
+      <div
+        id="live-toast"
+        className="toast-banner"
+        role="status"
+        aria-live="polite"
+        hidden={!toast}
+        onMouseEnter={pauseToastDismiss}
+        onMouseLeave={scheduleToastDismiss}
+        onFocus={pauseToastDismiss}
+        onBlur={scheduleToastDismiss}
+      >
         {toast}
       </div>
     </>

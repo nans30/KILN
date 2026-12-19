@@ -22,6 +22,7 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [coords, setCoords] = useState({ x: 0, y: 0 });
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -70,6 +71,9 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
       if (worldRef.current) {
         worldRef.current.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
       }
+      const rx = Math.round(-p.x);
+      const ry = Math.round(-p.y);
+      setCoords((prev) => (Math.abs(prev.x - rx) >= 4 || Math.abs(prev.y - ry) >= 4 ? { x: rx, y: ry } : prev));
 
       const moving =
         p.dragging ||
@@ -126,16 +130,31 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
       }
     };
 
+    const onGlobalKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        setFilterOpen((prev) => !prev);
+      } else if (e.key === 'r' || e.key === 'R') {
+        setCanvasFilter('All');
+        panTo(0, 0);
+      }
+    };
+
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
     window.addEventListener('resize', onResize);
+    window.addEventListener('keydown', onGlobalKey);
 
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', endDrag);
       window.removeEventListener('pointercancel', endDrag);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onGlobalKey);
       if (physicsRef.current.rafId) cancelAnimationFrame(physicsRef.current.rafId);
     };
   }, []);
@@ -329,7 +348,12 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
               <span id="canvas-filter-label">
                 {canvasFilter === 'All' ? 'filter' : `filter: ${canvasFilter.toLowerCase()}`}
               </span>
+              <kbd className="kbd-hint" aria-hidden="true">F</kbd>
             </button>
+
+            <span className="floor-telemetry" aria-hidden="true">
+              FLOOR X {coords.x} · Y {coords.y}
+            </span>
 
             <a className="studio-jump-link" href="#drops">
               Scroll to archive

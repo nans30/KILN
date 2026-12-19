@@ -22,6 +22,16 @@ export function SplitDetailModal({
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [photoMode, setPhotoMode] = useState<'cutout' | 'macro'>('cutout');
   const [zoomed, setZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState('50% 50%');
+  const [unit, setUnit] = useState<'cm' | 'in'>('cm');
+
+  const formatMeasure = (raw: string): string => {
+    if (unit === 'cm') return raw;
+    return raw.replace(/(\d+(?:\.\d+)?)\s*cm/gi, (_, num: string) => {
+      const inches = (parseFloat(num) / 2.54).toFixed(1);
+      return `${inches} in`;
+    });
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -113,7 +123,19 @@ export function SplitDetailModal({
               </button>
             </div>
 
-            <div className={`detail-stage-frame${zoomed ? ' is-zoomed' : ''}`}>
+            <div
+              className={`detail-stage-frame${zoomed ? ' is-zoomed' : ''}`}
+              onPointerMove={(e) => {
+                if (!zoomed) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const px = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+                const py = Math.max(8, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
+                setZoomOrigin(`${px.toFixed(1)}% ${py.toFixed(1)}%`);
+              }}
+              onPointerLeave={() => {
+                if (zoomed) setZoomOrigin('50% 50%');
+              }}
+            >
               <img
                 ref={mainImgRef}
                 id="detail-main-img"
@@ -121,7 +143,11 @@ export function SplitDetailModal({
                 alt={showingMacro ? `Macro fabric weave of ${garment.name}` : garment.name}
                 width={showingMacro ? 512 : garment.width}
                 height={showingMacro ? 512 : garment.height}
-                style={zoomed ? { transform: 'scale(1.75)' } : undefined}
+                style={
+                  zoomed
+                    ? { transform: 'scale(1.85)', transformOrigin: zoomOrigin }
+                    : { transformOrigin: '50% 50%' }
+                }
               />
             </div>
 
@@ -130,8 +156,11 @@ export function SplitDetailModal({
               className="detail-zoom-btn"
               id="detail-zoom-btn"
               aria-pressed={zoomed}
-              aria-label="Toggle 1.75x fabric zoom"
-              onClick={() => setZoomed((prev) => !prev)}
+              aria-label="Toggle 1.85x fabric zoom"
+              onClick={() => {
+                setZoomOrigin('50% 50%');
+                setZoomed((prev) => !prev);
+              }}
             >
               {zoomed ? '−' : '+'}
             </button>
@@ -204,6 +233,27 @@ export function SplitDetailModal({
               <details className="detail-accordion">
                 <summary>MEASUREMENTS</summary>
                 <div className="detail-accordion-content">
+                  <div className="unit-toggle-row">
+                    <span className="mono-code">Flat garment spec</span>
+                    <div className="unit-toggle-group" role="group" aria-label="Measurement unit">
+                      <button
+                        type="button"
+                        className="unit-toggle-btn"
+                        aria-pressed={unit === 'cm'}
+                        onClick={() => setUnit('cm')}
+                      >
+                        cm
+                      </button>
+                      <button
+                        type="button"
+                        className="unit-toggle-btn"
+                        aria-pressed={unit === 'in'}
+                        onClick={() => setUnit('in')}
+                      >
+                        in
+                      </button>
+                    </div>
+                  </div>
                   <div className="measurements-wrap" style={{ margin: 0 }}>
                     <table className="measurements-table">
                       <thead>
@@ -218,9 +268,9 @@ export function SplitDetailModal({
                         {garment.measurements.map((m) => (
                           <tr key={m.size}>
                             <td>{m.size}</td>
-                            <td>{m.chest}</td>
-                            <td>{m.length}</td>
-                            <td>{m.shoulder}</td>
+                            <td>{formatMeasure(m.chest)}</td>
+                            <td>{formatMeasure(m.length)}</td>
+                            <td>{formatMeasure(m.shoulder)}</td>
                           </tr>
                         ))}
                       </tbody>
