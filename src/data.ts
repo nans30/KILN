@@ -1,8 +1,12 @@
-/* KILN Archive Structured Catalog & Craft Data (8 Distinct AI-Generated Archive Lots)
- * Honest prototype catalog data. Zero fictional reviews, zero invented claims.
- */
+import type {
+  Garment,
+  InspectionCheck,
+  MaterialDossier,
+  StageAngle,
+  TimelineStep
+} from './types';
 
-export const GARMENTS = [
+export const GARMENTS: Garment[] = [
   {
     id: 'lot-022-tee',
     lot: 'LOT-022',
@@ -26,8 +30,8 @@ export const GARMENTS = [
       'Knit slowly by gravity tension on suspended circular machines, giving the yarn an uneven slub texture that softens rather than thins.',
     careNote: 'Cold gentle wash inside out. Lay flat on a towel to keep collar geometry intact.',
     image: 'assets/garment-tee.png',
-    width: 983,
-    height: 891,
+    width: 861,
+    height: 718,
     detailCrop: 'assets/swatch-cotton.jpg',
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: -490, y: -95, rot: -8, w: 320 },
@@ -61,8 +65,8 @@ export const GARMENTS = [
       'Heavy 10 oz unbleached pocket bags replace thin shirting lining so keys and pocket knives never wear through the seam.',
     careNote: 'Spot clean for the first 6 months, then cold soak inside out and hang dry.',
     image: 'assets/garment-denim.png',
-    width: 752,
-    height: 787,
+    width: 714,
+    height: 731,
     detailCrop: 'assets/swatch-selvedge.jpg',
     sizes: ['28', '30', '32', '34'],
     canvas: { x: 495, y: -90, rot: 7, w: 300 },
@@ -96,8 +100,8 @@ export const GARMENTS = [
       'Full-grain navy finish develops subtle slate-blue highlights along elbows and pocket flaps with daily wear.',
     careNote: 'Wipe with dry cloth and condition annually with neutral wax balm.',
     image: 'assets/garment-flight.png',
-    width: 838,
-    height: 850,
+    width: 825,
+    height: 816,
     detailCrop: 'assets/swatch-seam.jpg',
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: -230, y: 385, rot: -5, w: 330 },
@@ -131,8 +135,8 @@ export const GARMENTS = [
       'Storm placket lined with 8 oz indigo herringbone tape. Double-needle felled shoulder seams hold structure over heavyweight knitwear.',
     careNote: 'Sponge with cold water only. Re-proof lightly with dry wax bar after two winters.',
     image: 'assets/garment-shell.png',
-    width: 736,
-    height: 921,
+    width: 720,
+    height: 909,
     detailCrop: 'assets/swatch-waxed.jpg',
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: 315, y: 390, rot: 6, w: 320 },
@@ -166,8 +170,8 @@ export const GARMENTS = [
       'Brushed nickel tack buttons and tonal ice-blue topstitching keep the pale wash balanced.',
     careNote: 'Cold machine wash inside out with mild soap. Line dry in shade.',
     image: 'assets/garment-ice-denim.png',
-    width: 535,
-    height: 804,
+    width: 486,
+    height: 764,
     detailCrop: 'assets/wear-y2.jpg',
     sizes: ['28', '30', '32', '34'],
     canvas: { x: 40, y: 810, rot: -10, w: 270 },
@@ -201,8 +205,8 @@ export const GARMENTS = [
       'Sheared cotton pile starts crisp like canvas and softens into a velvety sheen at the cuffs and lapels.',
     careNote: 'Cold gentle wash separately. Steam while damp to relax lapel crease.',
     image: 'assets/garment-chore.png',
-    width: 857,
-    height: 758,
+    width: 850,
+    height: 749,
     detailCrop: 'assets/swatch-selvedge.jpg',
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: -720, y: 340, rot: 9, w: 325 },
@@ -236,8 +240,8 @@ export const GARMENTS = [
       'Pigment wash settles into twin-needle coverstitching for immediate edge definition.',
     careNote: 'Wash cold inside out with like blues. Dry flat to keep boxy rib tension.',
     image: 'assets/garment-hoodie.png',
-    width: 845,
-    height: 910,
+    width: 823,
+    height: 884,
     detailCrop: 'assets/swatch-cotton.jpg',
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: 760, y: 330, rot: -6, w: 325 },
@@ -271,8 +275,8 @@ export const GARMENTS = [
       'Concealed brushed nickel front zip and mitred cuff plackets keep the front plane uncluttered.',
     careNote: 'Cold machine wash gentle cycle. Hang on wide hanger to dry crisp.',
     image: 'assets/garment-overshirt.png',
-    width: 877,
-    height: 753,
+    width: 868,
+    height: 744,
     detailCrop: 'assets/swatch-waxed.jpg',
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: -15, y: -495, rot: 4, w: 320 },
@@ -285,7 +289,7 @@ export const GARMENTS = [
   }
 ];
 
-export const STAGE_ANGLES = [
+export const STAGE_ANGLES: StageAngle[] = [
   {
     index: 0,
     code: '01 / WEAVE',
@@ -312,7 +316,7 @@ export const STAGE_ANGLES = [
   }
 ];
 
-export const MATERIALS = [
+export const MATERIALS: MaterialDossier[] = [
   {
     id: 'selvedge',
     name: 'Red-Line Selvedge Twill',
@@ -370,7 +374,7 @@ export const MATERIALS = [
   }
 ];
 
-export const TIMELINE_STEPS = [
+export const TIMELINE_STEPS: TimelineStep[] = [
   {
     id: 'day-001',
     label: 'Day 001',
@@ -413,7 +417,7 @@ export const TIMELINE_STEPS = [
   }
 ];
 
-export const INSPECTION_LOG = [
+export const INSPECTION_LOG: InspectionCheck[] = [
   {
     code: 'CHECK 01',
     title: 'Hide & Zip Alignment',
