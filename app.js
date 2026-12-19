@@ -407,8 +407,8 @@ function renderCatalog() {
     article.className = 'split-drop-card';
 
     const visualThemeClass =
-      item.featuredTheme === 'terracotta'
-        ? 'split-drop-visual split-drop-visual--terracotta'
+      item.featuredTheme === 'cobalt'
+        ? 'split-drop-visual split-drop-visual--cobalt'
         : 'split-drop-visual split-drop-visual--paper';
 
     article.innerHTML = `
