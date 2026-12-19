@@ -1,26 +1,33 @@
 # KILN Archive
 
-Interactive utilitarian archive streetwear storefront built with zero-dependency HTML, CSS, and ES modules, uniting three editorial web references under **antislop** and **OpenMotion Design Studio** craft discipline.
+Interactive utilitarian archive streetwear storefront built with **Vite + React + TypeScript**, uniting three editorial web references inside a full-blue architectural color system under **antislop** and **OpenMotion Design Studio** craft discipline.
+
+## Tech Stack
+
+- **Framework:** React 19 + TypeScript (strict mode) + Vite 6
+- **Architecture:** Modular typed components in `src/components/`, typed catalog & craft models in `src/types.ts` and `src/data.ts`, and WCAG AA verified blue CSS tokens in `src/styles/tokens.css`.
+- **Assets:** 8 distinct AI-generated studio garment flat-lays in `public/assets/` processed with neural AI background segmentation into clean transparent PNG cutouts alongside macro textile crops.
 
 ## Highlights
 
-- **Interactive 2D Draggable Studio Floor (`#home`):** Inertial drag-to-pan gallery floor across 8 catalogued archive lots with hover spotlight dimming, keyboard arrow panning, and a floating cobalt `filter` HUD.
-- **FLIP Shared-Element Split-Screen Detail View:** Clicking any garment transitions smoothly into a 56/44 split product view with `back` return, cutout/macro thumbnail switcher, 1.75x `+` fabric zoom toggle, 2-column spec grid, and native `<details>` accordions.
-- **Modular Archival Drops (`#drops`):** 50/50 split flagship modules and secondary archive cards with live category filtering, search, loading state, and honest empty state recovery.
-- **Scroll-Choreographed 3D Stage (`#craft`):** Sticky abyssal-navy and glacier-sky perspective stage rotating across 3 construction angles (`01 / Weave`, `02 / Hardware`, `03 / Silhouette`) with clickable step tabs and an explicit pause motion control.
-- **What's Inside? Material Inspector (`#materials`) & Better Over Time (`#timeline`):** Interactive macro fabric swatch dossier and five-year patina range scrubber.
-- **Accessible Cart Drawer & Dispatch Form:** Native `<dialog>` cart with quantity controls, empty state, and blur-validated reservation/dispatch forms.
+- **Interactive 2D Draggable Studio Floor (`StudioFloor.tsx`):** Inertial drag-to-pan gallery floor across 8 catalogued archive lots with hover spotlight dimming, keyboard arrow panning, and a floating cobalt `filter` HUD.
+- **FLIP Shared-Element Split-Screen Detail View (`SplitDetailModal.tsx`):** Clicking any garment transitions smoothly into a 56/44 split product view with `back` return, cutout/macro thumbnail switcher, 1.75x `+` fabric zoom toggle, 2-column spec grid, and native `<details>` accordions.
+- **Modular Archival Drops (`DropsCatalog.tsx`):** 50/50 split flagship modules and secondary archive cards with live category filtering, debounced search, loading state, and empty state recovery.
+- **Scroll-Choreographed 3D Stage (`CraftStage.tsx`):** Sticky abyssal-navy and glacier-sky perspective stage rotating across 3 construction angles (`01 / Weave`, `02 / Hardware`, `03 / Silhouette`) with clickable step tabs and an explicit pause motion control.
+- **Material Inspector & Wear Timeline (`MaterialsInspector.tsx`, `WearTimeline.tsx`):** Interactive macro fabric swatch dossier and five-year patina range scrubber.
+- **Cart Drawer & Dispatch Form (`CartDrawer.tsx`, `EditorialSections.tsx`):** Native `<dialog>` cart with quantity controls, empty state, and blur-validated reservation/dispatch forms.
 
 ## Run Locally
 
-Serve the repository root with any static HTTP server:
-
 ```bash
-npx serve .
+npm install
+npm run dev
 ```
 
-Or open with Node/Python static server and visit `http://localhost:3000`.
+## Typecheck & Production Build
 
-## Assets Note
-
-All 8 distinct archive garments (`garment-tee.png`, `garment-denim.png`, `garment-shell.png`, `garment-flight.png`, `garment-ice-denim.png`, `garment-chore.png`, `garment-hoodie.png`, `garment-overshirt.png`) are AI-generated studio flat-lays processed into clean transparent PNG cutouts alongside macro textile crops in `assets/`.
+```bash
+npm run typecheck
+npm run build
+npm run preview
+```
