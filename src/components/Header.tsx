@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface HeaderProps {
   activeSection: string;
@@ -27,11 +27,26 @@ export function Header({
   onCloseMobileMenu
 }: HeaderProps) {
   const menuDialogRef = useRef<HTMLDialogElement>(null);
+  const [closingMenu, setClosingMenu] = useState(false);
+
+  const requestCloseMenu = () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || closingMenu) {
+      onCloseMobileMenu();
+      return;
+    }
+    setClosingMenu(true);
+    window.setTimeout(() => {
+      setClosingMenu(false);
+      onCloseMobileMenu();
+    }, 170);
+  };
 
   useEffect(() => {
     const dialog = menuDialogRef.current;
     if (!dialog) return;
     if (mobileMenuOpen && !dialog.open) {
+      setClosingMenu(false);
       dialog.showModal();
       dialog.querySelector<HTMLButtonElement>('.dialog-close-btn')?.focus();
     } else if (!mobileMenuOpen && dialog.open) {
@@ -70,7 +85,10 @@ export function Header({
             aria-label="Open shopping cart"
             onClick={(e) => onOpenCart(e.currentTarget)}
           >
-            cart <span className="bag-count">({cartCount})</span>
+            cart{' '}
+            <span key={cartCount} className={`bag-count${cartCount > 0 ? ' is-bumped' : ''}`}>
+              ({cartCount})
+            </span>
           </button>
         </nav>
 
@@ -81,7 +99,10 @@ export function Header({
             aria-label="Open shopping cart"
             onClick={(e) => onOpenCart(e.currentTarget)}
           >
-            Cart <span className="bag-count">({cartCount})</span>
+            Cart{' '}
+            <span key={cartCount} className={`bag-count${cartCount > 0 ? ' is-bumped' : ''}`}>
+              ({cartCount})
+            </span>
           </button>
           <button
             type="button"
@@ -99,14 +120,14 @@ export function Header({
       <dialog
         ref={menuDialogRef}
         id="mobile-menu-dialog"
-        className="kiln-dialog"
+        className={`kiln-dialog${closingMenu ? ' is-closing' : ''}`}
         aria-labelledby="mobile-menu-title"
         onCancel={(e) => {
           e.preventDefault();
-          onCloseMobileMenu();
+          requestCloseMenu();
         }}
         onClick={(e) => {
-          if (e.target === menuDialogRef.current) onCloseMobileMenu();
+          if (e.target === menuDialogRef.current) requestCloseMenu();
         }}
       >
         <div className="dialog-inner">
@@ -116,7 +137,7 @@ export function Header({
               type="button"
               className="dialog-close-btn"
               aria-label="Close navigation menu"
-              onClick={onCloseMobileMenu}
+              onClick={requestCloseMenu}
             >
               Close
             </button>
@@ -126,7 +147,7 @@ export function Header({
               <ul className="mobile-menu-list">
                 {NAV_ITEMS.map((item) => (
                   <li key={item.href}>
-                    <a href={item.href} onClick={onCloseMobileMenu}>
+                    <a href={item.href} onClick={requestCloseMenu}>
                       {item.mobileLabel}
                     </a>
                   </li>

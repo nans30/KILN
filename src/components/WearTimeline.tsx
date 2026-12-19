@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { TimelineStep } from '../types';
 
 interface WearTimelineProps {
@@ -26,14 +26,20 @@ export function WearTimeline({ steps, motionPaused }: WearTimelineProps) {
           <div className="timeline-polaroid-stack">
             <div className="polaroid-back" aria-hidden="true" />
             <div
-              className="polaroid-front"
-              style={{ transform: motionPaused || reduced ? 'none' : `rotate(${current.tilt}deg)` }}
+              key={current.id}
+              className="polaroid-front anim-polaroid-swap"
+              style={
+                {
+                  '--swap-tilt': motionPaused || reduced ? '0deg' : `${current.tilt}deg`,
+                  transform: motionPaused || reduced ? 'none' : `rotate(${current.tilt}deg)`
+                } as CSSProperties
+              }
             >
               <img src={current.image} alt={current.alt} width={640} height={640} loading="lazy" />
             </div>
           </div>
 
-          <div className="timeline-copy">
+          <div key={`copy-${current.id}`} className="timeline-copy anim-content-shift">
             <h3 id="timeline-step-headline">{current.headline}</h3>
             <p>{current.body}</p>
           </div>

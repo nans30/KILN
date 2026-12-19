@@ -54,7 +54,7 @@ export function MaterialsInspector({ materials }: MaterialsInspectorProps) {
         </div>
 
         {active && (
-          <div id="material-dossier" className="material-dossier" aria-live="polite">
+          <div key={active.id} id="material-dossier" className="material-dossier anim-content-shift" aria-live="polite">
             <div>
               <span className="mono-code">Material Dossier · {active.short}</span>
               <h3 className="drop-name">{active.name}</h3>

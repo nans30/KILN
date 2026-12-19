@@ -23,6 +23,12 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [coords, setCoords] = useState({ x: 0, y: 0 });
+  const [entering, setEntering] = useState(true);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setEntering(false));
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -241,7 +247,7 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
 
           <div
             id="studio-pieces-layer"
-            className={`studio-pieces-layer${hoveredId ? ' has-piece-hover' : ''}`}
+            className={`studio-pieces-layer${hoveredId ? ' has-piece-hover' : ''}${entering ? ' is-entering' : ''}`}
           >
             {garments.map((item, idx) => {
               const filteredOut = canvasFilter !== 'All' && item.category !== canvasFilter;
@@ -249,7 +255,8 @@ export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
                 '--gx': `${item.canvas.x}px`,
                 '--gy': `${item.canvas.y}px`,
                 '--grot': `${item.canvas.rot}deg`,
-                '--gw': `${item.canvas.w}px`
+                '--gw': `${item.canvas.w}px`,
+                transitionDelay: entering ? `${idx * 42}ms` : '0ms'
               } as CSSProperties;
 
               return (

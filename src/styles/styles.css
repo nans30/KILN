@@ -2274,6 +2274,275 @@ dialog.kiln-drawer {
   font-size: 0.9375rem;
   font-weight: 600;
   box-shadow: 0 12px 28px rgba(17, 17, 16, 0.28);
+  animation: kilnToastIn 240ms var(--ease-standard) both;
+}
+
+/* =========================================================
+   PURPOSEFUL TRANSITION ANIMATIONS (OpenMotion M3 discipline)
+   ========================================================= */
+@keyframes kilnToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes kilnPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kilnSlidePanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes kilnSlidePanelOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes kilnDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes kilnDrawerOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes kilnDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kilnDialogOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@keyframes kilnMediaSwap {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kilnContentShift {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes kilnPolaroidSwap {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotate(var(--swap-tilt, 0deg)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--swap-tilt, 0deg)) scale(1);
+  }
+}
+
+@keyframes kilnBadgeBump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes kilnAccordionOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Top spatial scroll progress hairline */
+.scroll-progress-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 120;
+  pointer-events: none;
+  background: transparent;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: var(--accent);
+  transition: opacity var(--dur-state) var(--ease-standard);
+}
+
+/* Studio filter popover enter animation */
+.canvas-filter-popover:not([hidden]) {
+  transform-origin: bottom center;
+  animation: kilnPopIn 220ms var(--ease-standard) both;
+}
+
+/* Cart count bump on add */
+.bag-count.is-bumped {
+  display: inline-block;
+  animation: kilnBadgeBump 220ms var(--ease-standard);
+}
+
+/* Studio floor initial garment settle-in */
+.canvas-garment {
+  opacity: 1;
+}
+
+.studio-pieces-layer.is-entering .canvas-garment {
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 18px)) rotate(var(--grot, 0deg)) scale(0.95);
+}
+
+/* Split detail modal enter & closing animations */
+dialog.split-detail-dialog[open] .split-detail-panel {
+  animation: kilnSlidePanelIn 320ms var(--ease-standard) both;
+}
+
+dialog.split-detail-dialog.is-closing .split-detail-panel {
+  animation: kilnSlidePanelOut 200ms var(--ease-standard) forwards;
+}
+
+dialog.split-detail-dialog.is-closing .split-detail-media {
+  opacity: 0;
+  transition: opacity 200ms var(--ease-standard);
+}
+
+.detail-stage-frame img.is-swapping {
+  animation: kilnMediaSwap 200ms var(--ease-standard) both;
+}
+
+.detail-accordion[open] .detail-accordion-content {
+  animation: kilnAccordionOpen 180ms var(--ease-standard) both;
+}
+
+/* Cart drawer & mobile menu enter / closing transitions */
+dialog.kiln-drawer[open] {
+  animation: kilnDrawerIn 280ms var(--ease-standard) both;
+}
+
+dialog.kiln-drawer.is-closing {
+  animation: kilnDrawerOut 200ms var(--ease-standard) forwards;
+}
+
+dialog.kiln-dialog:not(.kiln-drawer)[open] {
+  animation: kilnDialogIn 240ms var(--ease-standard) both;
+}
+
+dialog.kiln-dialog:not(.kiln-drawer).is-closing {
+  animation: kilnDialogOut 180ms var(--ease-standard) forwards;
+}
+
+/* Content transition utilities for state changes */
+.anim-content-shift {
+  animation: kilnContentShift 220ms var(--ease-standard) both;
+}
+
+.anim-polaroid-swap {
+  animation: kilnPolaroidSwap 280ms var(--ease-standard) both;
+}
+
+/* Editorial scroll-linked reveals (structural, one-shot) */
+.reveal-clip {
+  overflow: hidden;
+}
+
+.reveal-clip > * {
+  transform: translateY(28%);
+  opacity: 0;
+  transition: transform 420ms var(--ease-standard), opacity 360ms var(--ease-standard);
+}
+
+.reveal-clip.is-visible > * {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.reveal-block {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: transform 380ms var(--ease-standard), opacity 320ms var(--ease-standard);
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-block-delay {
+  transition-delay: 80ms;
 }
 
 /* =========================================================
@@ -2564,8 +2833,24 @@ dialog.kiln-drawer {
   .canvas-garment,
   .detail-stage-frame img,
   .polaroid-front,
-  .split-drop-cutout {
+  .split-drop-cutout,
+  .reveal-clip > *,
+  .reveal-block,
+  .toast-banner,
+  .canvas-filter-popover,
+  .anim-content-shift,
+  .anim-polaroid-swap,
+  dialog.split-detail-dialog .split-detail-panel,
+  dialog.kiln-drawer,
+  dialog.kiln-dialog {
+    animation: none !important;
     transition: none !important;
+  }
+
+  .reveal-clip > *,
+  .reveal-block {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

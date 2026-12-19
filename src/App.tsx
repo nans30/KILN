@@ -23,6 +23,7 @@ export function App() {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [confirmation, setConfirmation] = useState<ReservationConfirmation | null>(null);
   const [toast, setToast] = useState('');
+  const [scrollRatio, setScrollRatio] = useState(0);
 
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -68,6 +69,24 @@ export function App() {
     };
     window.addEventListener('keydown', onShortcut);
     return () => window.removeEventListener('keydown', onShortcut);
+  }, []);
+
+  useEffect(() => {
+    let raf = 0;
+    const updateProgress = () => {
+      raf = 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollRatio(Math.max(0, Math.min(1, window.scrollY / maxScroll)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    updateProgress();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
@@ -124,6 +143,16 @@ export function App() {
 
   return (
     <>
+      <div className="scroll-progress-rail" aria-hidden="true">
+        <div
+          className="scroll-progress-bar"
+          style={{
+            transform: `scaleX(${scrollRatio.toFixed(4)})`,
+            opacity: scrollRatio > 0.04 ? 1 : 0
+          }}
+        />
+      </div>
+
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>

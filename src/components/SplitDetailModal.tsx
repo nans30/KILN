@@ -24,6 +24,21 @@ export function SplitDetailModal({
   const [zoomed, setZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState('50% 50%');
   const [unit, setUnit] = useState<'cm' | 'in'>('cm');
+  const [closing, setClosing] = useState(false);
+  const [swapTick, setSwapTick] = useState(0);
+
+  const requestAnimatedClose = () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || motionPaused || closing) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    window.setTimeout(() => {
+      setClosing(false);
+      onClose();
+    }, 200);
+  };
 
   const formatMeasure = (raw: string): string => {
     if (unit === 'cm') return raw;
@@ -38,9 +53,11 @@ export function SplitDetailModal({
     if (!dialog) return;
 
     if (garment) {
+      setClosing(false);
       setSelectedSize(garment.sizes[1] ?? garment.sizes[0] ?? 'M');
       setPhotoMode('cutout');
       setZoomed(false);
+      setSwapTick(0);
 
       if (!dialog.open) {
         dialog.showModal();
@@ -80,17 +97,17 @@ export function SplitDetailModal({
     <dialog
       ref={dialogRef}
       id="inspector-dialog"
-      className="split-detail-dialog"
+      className={`split-detail-dialog${closing ? ' is-closing' : ''}`}
       aria-labelledby="detail-title"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        requestAnimatedClose();
       }}
     >
       {garment && (
         <div className="split-detail-layout">
           <div className="split-detail-media">
-            <button type="button" className="detail-back-btn" onClick={onClose}>
+            <button type="button" className="detail-back-btn" onClick={requestAnimatedClose}>
               back
             </button>
 
@@ -102,6 +119,7 @@ export function SplitDetailModal({
                 aria-pressed={!showingMacro}
                 aria-label="Full garment view"
                 onClick={() => {
+                  if (photoMode !== 'cutout') setSwapTick((n) => n + 1);
                   setPhotoMode('cutout');
                   setZoomed(false);
                 }}
@@ -115,6 +133,7 @@ export function SplitDetailModal({
                 aria-pressed={showingMacro}
                 aria-label="Macro fabric weave view"
                 onClick={() => {
+                  if (photoMode !== 'macro') setSwapTick((n) => n + 1);
                   setPhotoMode('macro');
                   setZoomed(false);
                 }}
@@ -137,8 +156,10 @@ export function SplitDetailModal({
               }}
             >
               <img
+                key={`${garment.id}-${photoMode}-${swapTick}`}
                 ref={mainImgRef}
                 id="detail-main-img"
+                className={swapTick > 0 ? 'is-swapping' : undefined}
                 src={showingMacro ? garment.detailCrop : garment.image}
                 alt={showingMacro ? `Macro fabric weave of ${garment.name}` : garment.name}
                 width={showingMacro ? 512 : garment.width}

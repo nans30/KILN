@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FilterCategory, Garment } from '../types';
+import { useReveal } from '../hooks/useReveal';
 
 interface DropsCatalogProps {
   garments: Garment[];
@@ -19,6 +20,7 @@ export function DropsCatalog({ garments, onQuickAdd, onInspectGarment }: DropsCa
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isFiltering, setIsFiltering] = useState(false);
+  const wordmarkReveal = useReveal<HTMLDivElement>();
 
   useEffect(() => {
     if (!query.trim()) {
@@ -67,9 +69,14 @@ export function DropsCatalog({ garments, onQuickAdd, onInspectGarment }: DropsCa
             <span>Dry-Waxed Canvas · Raw Selvedge · Loopwheel Cotton</span>
             <span>{garments.length} Catalogued Lots Available</span>
           </div>
-          <p className="wordmark-monument" aria-hidden="true">
-            KILN
-          </p>
+          <div
+            ref={wordmarkReveal.ref}
+            className={`reveal-clip${wordmarkReveal.visible ? ' is-visible' : ''}`}
+          >
+            <p className="wordmark-monument" aria-hidden="true">
+              KILN
+            </p>
+          </div>
         </div>
       </div>
 

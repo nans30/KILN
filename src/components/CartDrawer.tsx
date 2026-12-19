@@ -37,11 +37,26 @@ export function CartDrawer({
   const [emailError, setEmailError] = useState('');
   const [cityError, setCityError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  const requestAnimatedClose = () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || closing) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    window.setTimeout(() => {
+      setClosing(false);
+      onClose();
+    }, 190);
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open && !dialog.open) {
+      setClosing(false);
       dialog.showModal();
       dialog.querySelector<HTMLButtonElement>('.dialog-close-btn')?.focus();
     } else if (!open && dialog.open) {
@@ -104,20 +119,25 @@ export function CartDrawer({
     <dialog
       ref={dialogRef}
       id="bag-dialog"
-      className="kiln-dialog kiln-drawer"
+      className={`kiln-dialog kiln-drawer${closing ? ' is-closing' : ''}`}
       aria-labelledby="bag-dialog-title"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        requestAnimatedClose();
       }}
       onClick={(e) => {
-        if (e.target === dialogRef.current) onClose();
+        if (e.target === dialogRef.current) requestAnimatedClose();
       }}
     >
       <div className="dialog-inner">
         <div className="dialog-head">
           <h2 id="bag-dialog-title">Archive Cart</h2>
-          <button type="button" className="dialog-close-btn" aria-label="Close archive cart" onClick={onClose}>
+          <button
+            type="button"
+            className="dialog-close-btn"
+            aria-label="Close archive cart"
+            onClick={requestAnimatedClose}
+          >
             Close
           </button>
         </div>
@@ -133,7 +153,12 @@ export function CartDrawer({
                 No payment was charged in this local storefront prototype. You can close this drawer or continue
                 browsing the archive.
               </p>
-              <button type="button" className="btn-primary" style={{ width: '100%', marginTop: 12 }} onClick={onClose}>
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ width: '100%', marginTop: 12 }}
+                onClick={requestAnimatedClose}
+              >
                 Return to archive
               </button>
             </>
@@ -141,7 +166,7 @@ export function CartDrawer({
             <div className="catalog-status-panel" style={{ padding: '24px 12px' }}>
               <h3>Your archive cart is empty</h3>
               <p>Select any lot from the studio floor or catalog to inspect measurements and reserve your size.</p>
-              <a className="btn-primary" href="#drops" onClick={onClose}>
+              <a className="btn-primary" href="#drops" onClick={requestAnimatedClose}>
                 Browse current drop
               </a>
             </div>

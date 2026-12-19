@@ -180,7 +180,7 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
                   <div className="stage-progress-fill" style={{ width: `${pct}%` }} />
                 </div>
 
-                <div aria-live="polite">
+                <div key={active.code} className="anim-content-shift" aria-live="polite">
                   <p className="mono-code">{active.code}</p>
                   <h3 className="stage-angle-heading">{active.title}</h3>
                   <p className="stage-angle-body">{active.body}</p>
