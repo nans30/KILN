@@ -1236,204 +1236,264 @@ dialog.split-detail-dialog::backdrop {
 }
 
 /* =========================================================
-   SECTION 3: SCROLL-CHOREOGRAPHED 3D STAGE (Abyssal Navy)
+   SECTION 3: BORDERLESS KINETIC SCROLL STAGE (Abyssal Navy)
+   Zero boxed containers, zero radial glow blobs, fits cleanly inside 100svh.
    ========================================================= */
 .section-navy {
   position: relative;
-  background: var(--core-navy);
+  background: var(--stage-bg);
   color: var(--ink-on-dark);
   padding: var(--space-normal) 0;
+  overflow-x: clip;
 }
 
-.stage-header-band {
+.stage-sticky-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.craft-backdrop-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.craft-backdrop-type span {
+  display: block;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 15vw, 13.5rem);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: rgba(147, 197, 253, 0.08);
+  will-change: transform;
+}
+
+.craft-editorial-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vh, 34px);
+}
+
+.craft-top-rail {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 12px 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(226, 236, 255, 0.16);
 }
 
-.stage-giant-title {
+.craft-title-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.craft-kicker {
+  color: var(--stage-display);
+}
+
+.craft-compact-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-display-xl);
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
   font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: -0.03em;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
-  color: var(--core-sky-display);
+  color: var(--ink-white);
 }
 
-.motion-toggle-btn {
+.craft-motion-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 44px;
-  padding: 8px 16px;
-  border-radius: var(--radius-sharp);
-  border: 1.5px solid var(--core-sky-display);
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 1.5px solid rgba(147, 197, 253, 0.5);
+  border-radius: 0;
   background: transparent;
   color: var(--ink-on-dark);
   font-family: var(--font-mono);
   font-size: var(--text-code);
   text-transform: uppercase;
-  transition: background-color var(--dur-state) var(--ease-standard), color var(--dur-state) var(--ease-standard);
+  transition: color var(--dur-state) var(--ease-standard), border-color var(--dur-state) var(--ease-standard);
 }
 
-.motion-toggle-btn:hover {
-  background: var(--core-sky-display);
-  color: var(--core-navy);
+.craft-motion-toggle:hover {
+  color: var(--stage-display);
+  border-color: var(--stage-display);
 }
 
-.stage-layout {
+.craft-stage-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   align-items: center;
 }
 
-.stage-viewport {
+.craft-garment-column {
   position: relative;
-  perspective: 1200px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 360px;
-  padding: 24px;
-  border-radius: var(--radius-card);
-  background: radial-gradient(circle at 50% 48%, var(--core-navy-light) 0%, var(--core-navy-deep) 74%);
-  border: 1px solid rgba(147, 197, 253, 0.28);
-  overflow: hidden;
+  min-height: 320px;
   cursor: grab;
   user-select: none;
 }
 
-.stage-viewport.is-orbiting {
+.craft-garment-column:active {
   cursor: grabbing;
 }
 
-.stage-orbit-hint {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  padding: 5px 12px;
-  border-radius: var(--radius-sharp);
-  background: rgba(5, 13, 34, 0.8);
-  border: 1px solid rgba(147, 197, 253, 0.26);
-  color: var(--ink-on-dark);
-  pointer-events: none;
-}
-
-.stage-bg-type {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 20px;
-  pointer-events: none;
-  user-select: none;
-}
-
-.stage-bg-type span {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 9vw, 6.5rem);
-  font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  color: rgba(147, 197, 253, 0.16);
-}
-
-.stage-garment-rig {
+.craft-garment-rig {
   position: relative;
   z-index: 2;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform var(--dur-stage) var(--ease-standard);
+  will-change: transform, filter;
+  transform-origin: center center;
 }
 
-.stage-garment-rig img {
-  width: min(100%, 340px);
-  max-height: 420px;
+.craft-garment-rig img {
+  width: min(100%, 350px);
+  max-height: 52svh;
   object-fit: contain;
-  filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.6));
 }
 
-.stage-story-panel {
+.craft-macro-loupe {
+  position: absolute;
+  right: 8%;
+  bottom: 10%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 10px;
+  background: rgba(5, 13, 34, 0.92);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  color: var(--ink-on-dark);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.craft-macro-loupe img {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.craft-dossier-column {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
 }
 
-.stage-step-tabs {
+.craft-chapter-rail {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.craft-vertical-track {
+  width: 2px;
+  background: rgba(226, 236, 255, 0.16);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.craft-vertical-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--stage-display);
+  transform-origin: top center;
+  transform: scaleY(0.1);
+}
+
+.craft-chapter-list {
   display: flex;
   flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+.craft-chapter-btn {
+  display: inline-flex;
+  align-items: baseline;
   gap: 8px;
-}
-
-.stage-tab-btn {
   min-height: 44px;
-  padding: 8px 14px;
-  border-radius: var(--radius-sharp);
-  border: 1.5px solid rgba(226, 236, 255, 0.35);
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--ink-on-dark);
-  font-family: var(--font-mono);
-  font-size: var(--text-code);
-  transition: background-color var(--dur-state) var(--ease-standard), color var(--dur-state) var(--ease-standard);
+  color: rgba(226, 236, 255, 0.6);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color var(--dur-state) var(--ease-standard), border-color var(--dur-state) var(--ease-standard);
 }
 
-.stage-tab-btn:hover {
-  border-color: var(--core-sky-display);
+.craft-chapter-btn:hover {
+  color: var(--ink-white);
 }
 
-.stage-tab-btn[aria-selected="true"] {
-  background: var(--core-sky-display);
-  border-color: var(--core-sky-display);
-  color: var(--core-navy);
+.craft-chapter-btn.is-current {
+  color: var(--ink-white);
+  border-bottom-color: var(--stage-display);
   font-weight: 600;
 }
 
-.stage-angle-heading {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-display-lg);
-  font-weight: 700;
-  line-height: 0.98;
-  text-transform: uppercase;
-  color: var(--core-sky-display);
+.craft-copy-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.stage-angle-body {
+.craft-active-code {
   margin: 0;
-  max-width: 52ch;
+  color: var(--stage-display);
+}
+
+.craft-angle-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 4.4vw, 3.75rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--stage-display);
+}
+
+.craft-angle-body {
+  margin: 0;
+  max-width: 46ch;
   font-size: var(--text-deck);
+  line-height: 1.5;
   color: var(--ink-on-dark);
 }
 
-.stage-angle-spec {
-  padding-top: 14px;
-  border-top: 1px solid rgba(226, 236, 255, 0.24);
-  color: var(--core-sky-display);
+.craft-angle-spec {
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(226, 236, 255, 0.16);
+  color: var(--stage-display);
 }
 
-.stage-progress-track {
-  width: 100%;
-  height: 4px;
-  background: rgba(226, 236, 255, 0.2);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.stage-progress-fill {
-  height: 100%;
-  width: 33.3%;
-  background: var(--core-sky-display);
-  transition: width var(--dur-state) var(--ease-standard);
+.craft-cta-wrap {
+  padding-top: 4px;
 }
 
 /* =========================================================
@@ -2747,33 +2807,44 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  /* Hungry Tiger Sticky Scroll Choreography Stage */
+  /* Borderless Sticky Scroll Choreography Stage (zero clipping at 100svh) */
   .section-navy.is-scroll-active {
     padding: 0;
   }
 
   .stage-scroll-track {
-    min-height: 220vh;
+    min-height: 250vh;
     position: relative;
   }
 
   .stage-sticky-frame {
     position: sticky;
     top: 0;
-    min-height: 100svh;
+    height: 100svh;
+    min-height: 620px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 84px 0 48px;
+    padding: 76px 0 36px;
   }
 
-  .stage-layout {
+  .craft-stage-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 48px;
+    gap: clamp(32px, 5vw, 68px);
   }
 
-  .stage-viewport {
-    min-height: 500px;
+  .craft-garment-column {
+    min-height: min(62svh, 520px);
+  }
+
+  .craft-garment-rig img {
+    width: min(100%, 400px);
+    max-height: 58svh;
+  }
+
+  .craft-chapter-list {
+    flex-direction: column;
+    gap: 2px;
   }
 
   /* Watts Pet 5-Across Swatch Strip */
@@ -2829,7 +2900,9 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
     padding: var(--space-normal) 0 !important;
   }
 
-  .stage-garment-rig,
+  .craft-garment-rig,
+  .craft-backdrop-type span,
+  .craft-macro-loupe,
   .canvas-garment,
   .detail-stage-frame img,
   .polaroid-front,
