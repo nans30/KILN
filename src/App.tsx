@@ -1,0 +1,197 @@
+import { useEffect, useRef, useState } from 'react';
+import { GARMENTS, INSPECTION_LOG, MATERIALS, STAGE_ANGLES, TIMELINE_STEPS } from './data';
+import type { CartEntry, ReservationConfirmation } from './types';
+import { Header } from './components/Header';
+import { StudioFloor } from './components/StudioFloor';
+import { DropsCatalog } from './components/DropsCatalog';
+import { CraftStage } from './components/CraftStage';
+import { MaterialsInspector } from './components/MaterialsInspector';
+import { WearTimeline } from './components/WearTimeline';
+import { EditorialSections } from './components/EditorialSections';
+import { SplitDetailModal } from './components/SplitDetailModal';
+import { CartDrawer } from './components/CartDrawer';
+
+export function App() {
+  const [activeSection, setActiveSection] = useState('#home');
+  const [motionPaused, setMotionPaused] = useState(false);
+
+  const [inspectedId, setInspectedId] = useState<string | null>(null);
+  const [sourceRect, setSourceRect] = useState<DOMRect | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [cart, setCart] = useState<CartEntry[]>([]);
+  const [confirmation, setConfirmation] = useState<ReservationConfirmation | null>(null);
+  const [toast, setToast] = useState('');
+
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const restoreFocus = () => {
+    const el = lastTriggerRef.current;
+    if (el && document.contains(el)) {
+      window.setTimeout(() => el.focus(), 0);
+    }
+  };
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(''), 3200);
+  };
+
+  useEffect(() => {
+    document.body.classList.toggle('motion-paused', motionPaused);
+  }, [motionPaused]);
+
+  useEffect(() => {
+    const ids = ['#home', '#drops', '#craft', '#materials', '#timeline', '#about'];
+    const sections = ids.map((id) => document.querySelector(id)).filter((el): el is Element => el !== null);
+    if (!('IntersectionObserver' in window) || sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: '-40% 0px -50% 0px' }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+
+  const addToCart = (garmentId: string, size?: string) => {
+    const garment = GARMENTS.find((g) => g.id === garmentId);
+    if (!garment) return;
+    const chosenSize = size ?? garment.sizes[1] ?? garment.sizes[0];
+    setCart((prev) => {
+      const idx = prev.findIndex((item) => item.garmentId === garmentId && item.size === chosenSize);
+      if (idx >= 0) {
+        return prev.map((item, i) => (i === idx ? { ...item, qty: item.qty + 1 } : item));
+      }
+      return [...prev, { garmentId, size: chosenSize, qty: 1 }];
+    });
+    setConfirmation(null);
+    showToast(`Added ${garment.name} (${chosenSize}) to cart`);
+  };
+
+  const handleInspectGarment = (
+    garmentId: string,
+    triggerEl: HTMLElement | null,
+    sourceImgEl: HTMLImageElement | null
+  ) => {
+    lastTriggerRef.current = triggerEl;
+    setSourceRect(sourceImgEl ? sourceImgEl.getBoundingClientRect() : null);
+    setInspectedId(garmentId);
+  };
+
+  const inspectedGarment = inspectedId ? GARMENTS.find((g) => g.id === inspectedId) ?? null : null;
+  const cartCount = cart.reduce((sum, entry) => sum + entry.qty, 0);
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      <Header
+        activeSection={activeSection}
+        cartCount={cartCount}
+        onOpenCart={(trigger) => {
+          lastTriggerRef.current = trigger;
+          setCartOpen(true);
+        }}
+        mobileMenuOpen={mobileMenuOpen}
+        onOpenMobileMenu={(trigger) => {
+          lastTriggerRef.current = trigger;
+          setMobileMenuOpen(true);
+        }}
+        onCloseMobileMenu={() => {
+          setMobileMenuOpen(false);
+          restoreFocus();
+        }}
+      />
+
+      <main id="main-content">
+        <StudioFloor garments={GARMENTS} onInspectGarment={handleInspectGarment} />
+
+        <DropsCatalog
+          garments={GARMENTS}
+          onQuickAdd={(id) => addToCart(id)}
+          onInspectGarment={handleInspectGarment}
+        />
+
+        <CraftStage
+          angles={STAGE_ANGLES}
+          motionPaused={motionPaused}
+          onToggleMotion={() => setMotionPaused((prev) => !prev)}
+          onInspectShell={(trigger) => handleInspectGarment('lot-014-shell', trigger, null)}
+        />
+
+        <MaterialsInspector materials={MATERIALS} />
+
+        <WearTimeline steps={TIMELINE_STEPS} motionPaused={motionPaused} />
+
+        <EditorialSections checks={INSPECTION_LOG} />
+      </main>
+
+      <SplitDetailModal
+        garment={inspectedGarment}
+        sourceRect={sourceRect}
+        motionPaused={motionPaused}
+        onClose={() => {
+          setInspectedId(null);
+          restoreFocus();
+        }}
+        onAddToCart={(garmentId, size) => {
+          addToCart(garmentId, size);
+          setInspectedId(null);
+          setCartOpen(true);
+        }}
+      />
+
+      <CartDrawer
+        open={cartOpen}
+        items={cart}
+        garments={GARMENTS}
+        confirmation={confirmation}
+        onClose={() => {
+          setCartOpen(false);
+          restoreFocus();
+        }}
+        onIncrement={(id, size) => {
+          setCart((prev) =>
+            prev.map((item) => (item.garmentId === id && item.size === size ? { ...item, qty: item.qty + 1 } : item))
+          );
+        }}
+        onDecrement={(id, size) => {
+          setCart((prev) =>
+            prev.flatMap((item) => {
+              if (item.garmentId !== id || item.size !== size) return [item];
+              return item.qty > 1 ? [{ ...item, qty: item.qty - 1 }] : [];
+            })
+          );
+        }}
+        onRemove={(id, size) => {
+          setCart((prev) => prev.filter((item) => !(item.garmentId === id && item.size === size)));
+        }}
+        onSubmitReservation={(email, city) => {
+          setConfirmation({
+            email,
+            city,
+            ref: `KILN-${Math.floor(1000 + Math.random() * 9000)}`
+          });
+          setCart([]);
+        }}
+      />
+
+      <div id="live-toast" className="toast-banner" role="status" aria-live="polite" hidden={!toast}>
+        {toast}
+      </div>
+    </>
+  );
+}

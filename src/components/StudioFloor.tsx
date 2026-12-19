@@ -1,0 +1,371 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { FilterCategory, Garment } from '../types';
+
+interface StudioFloorProps {
+  garments: Garment[];
+  onInspectGarment: (garmentId: string, triggerEl: HTMLElement | null, sourceImgEl: HTMLImageElement | null) => void;
+}
+
+const FILTER_OPTIONS: { value: FilterCategory; label: string }[] = [
+  { value: 'All', label: 'All (8)' },
+  { value: 'Outerwear', label: 'Outerwear (4)' },
+  { value: 'Denim', label: 'Denim (2)' },
+  { value: 'Jersey', label: 'Jersey (2)' }
+];
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
+export function StudioFloor({ garments, onInspectGarment }: StudioFloorProps) {
+  const [canvasFilter, setCanvasFilter] = useState<FilterCategory>('All');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+
+  const physicsRef = useRef({
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+    vx: 0,
+    vy: 0,
+    dragging: false,
+    pointerId: -1,
+    lastX: 0,
+    lastY: 0,
+    travel: 0,
+    rafId: 0
+  });
+
+  const minX = -820;
+  const maxX = 820;
+  const minY = -860;
+  const maxY = 560;
+
+  const wakeLoop = () => {
+    const p = physicsRef.current;
+    if (p.rafId || window.innerWidth < 1024) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const tick = () => {
+      p.rafId = 0;
+      if (window.innerWidth < 1024) {
+        if (worldRef.current) worldRef.current.style.transform = '';
+        return;
+      }
+      if (!p.dragging && (Math.abs(p.vx) > 0.1 || Math.abs(p.vy) > 0.1)) {
+        p.targetX = clamp(p.targetX + p.vx, minX, maxX);
+        p.targetY = clamp(p.targetY + p.vy, minY, maxY);
+        p.vx *= 0.91;
+        p.vy *= 0.91;
+      }
+      const ease = reduced ? 1 : 0.14;
+      p.x += (p.targetX - p.x) * ease;
+      p.y += (p.targetY - p.y) * ease;
+
+      if (worldRef.current) {
+        worldRef.current.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+      }
+
+      const moving =
+        p.dragging ||
+        Math.abs(p.targetX - p.x) > 0.25 ||
+        Math.abs(p.targetY - p.y) > 0.25 ||
+        Math.abs(p.vx) > 0.12 ||
+        Math.abs(p.vy) > 0.12;
+
+      if (moving) {
+        p.rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    p.rafId = requestAnimationFrame(tick);
+  };
+
+  const panTo = (worldX: number, worldY: number) => {
+    const p = physicsRef.current;
+    p.vx = 0;
+    p.vy = 0;
+    p.targetX = clamp(-worldX, minX, maxX);
+    p.targetY = clamp(-worldY, minY, maxY);
+    wakeLoop();
+  };
+
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      const p = physicsRef.current;
+      if (!p.dragging || e.pointerId !== p.pointerId) return;
+      const dx = e.clientX - p.lastX;
+      const dy = e.clientY - p.lastY;
+      p.lastX = e.clientX;
+      p.lastY = e.clientY;
+      p.travel += Math.hypot(dx, dy);
+      p.targetX = clamp(p.targetX + dx * 1.12, minX, maxX);
+      p.targetY = clamp(p.targetY + dy * 1.12, minY, maxY);
+      p.vx = dx * 0.9;
+      p.vy = dy * 0.9;
+      wakeLoop();
+    };
+
+    const endDrag = (e: PointerEvent) => {
+      const p = physicsRef.current;
+      if (!p.dragging || e.pointerId !== p.pointerId) return;
+      p.dragging = false;
+      p.pointerId = -1;
+      setIsDragging(false);
+      wakeLoop();
+    };
+
+    const onResize = () => {
+      if (window.innerWidth < 1024 && worldRef.current) {
+        worldRef.current.style.transform = '';
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+      window.removeEventListener('resize', onResize);
+      if (physicsRef.current.rafId) cancelAnimationFrame(physicsRef.current.rafId);
+    };
+  }, []);
+
+  const handleFilterSelect = (cat: FilterCategory) => {
+    setCanvasFilter(cat);
+    if (cat === 'All') {
+      panTo(0, 0);
+    } else {
+      const first = garments.find((g) => g.category === cat);
+      if (first) panTo(first.canvas.x * 0.55, first.canvas.y * 0.65);
+    }
+  };
+
+  return (
+    <section
+      id="home"
+      className="studio-canvas-section"
+      data-od-id="hero-studio-canvas"
+      aria-labelledby="hero-title"
+    >
+      <div
+        ref={viewportRef}
+        id="studio-viewport"
+        className={`studio-viewport${isDragging ? ' is-dragging' : ''}`}
+        tabIndex={0}
+        aria-label="Interactive archive studio floor. Drag or use arrow keys to pan across garments, click any piece to inspect."
+        onPointerDown={(e) => {
+          if (window.innerWidth < 1024) return;
+          if ((e.target as Element).closest('.studio-hud-bottom')) return;
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const p = physicsRef.current;
+          p.dragging = true;
+          p.pointerId = e.pointerId;
+          p.lastX = e.clientX;
+          p.lastY = e.clientY;
+          p.travel = 0;
+          p.vx = 0;
+          p.vy = 0;
+          setIsDragging(true);
+          wakeLoop();
+        }}
+        onKeyDown={(e) => {
+          if (window.innerWidth < 1024) return;
+          const step = 140;
+          const p = physicsRef.current;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            p.targetX = clamp(p.targetX + step, minX, maxX);
+            wakeLoop();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            p.targetX = clamp(p.targetX - step, minX, maxX);
+            wakeLoop();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            p.targetY = clamp(p.targetY + step, minY, maxY);
+            wakeLoop();
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            p.targetY = clamp(p.targetY - step, minY, maxY);
+            wakeLoop();
+          }
+        }}
+      >
+        <div ref={worldRef} id="studio-world" className="studio-world">
+          <div className="studio-origin-mark">
+            <div className="hero-mark" aria-hidden="true">
+              <svg width="168" height="48" viewBox="0 0 180 52" fill="none">
+                <path d="M6 46L26 6H44L24 46H6Z" fill="currentColor" />
+                <path d="M46 46L66 6H84L64 46H46Z" fill="currentColor" />
+                <path d="M86 46L106 6H124L104 46H86Z" fill="currentColor" />
+                <path d="M126 46L146 6H174L162 24H146L136 46H126Z" fill="currentColor" />
+                <path d="M148 30H168L160 46H140L148 30Z" fill="currentColor" />
+              </svg>
+            </div>
+            <h1 id="hero-title" className="hero-headline">
+              Worn with stories.
+              <br />
+              Ready for new ones.
+            </h1>
+            <p className="studio-drag-hint mono-code">Drag floor to pan · Click any piece</p>
+          </div>
+
+          <div
+            id="studio-pieces-layer"
+            className={`studio-pieces-layer${hoveredId ? ' has-piece-hover' : ''}`}
+          >
+            {garments.map((item, idx) => {
+              const filteredOut = canvasFilter !== 'All' && item.category !== canvasFilter;
+              const styleVars = {
+                '--gx': `${item.canvas.x}px`,
+                '--gy': `${item.canvas.y}px`,
+                '--grot': `${item.canvas.rot}deg`,
+                '--gw': `${item.canvas.w}px`
+              } as CSSProperties;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`canvas-garment${hoveredId === item.id ? ' is-hovered' : ''}${
+                    filteredOut ? ' is-filtered-out' : ''
+                  }`}
+                  data-canvas-garment={item.id}
+                  style={styleVars}
+                  tabIndex={filteredOut ? -1 : 0}
+                  onPointerEnter={() => !filteredOut && setHoveredId(item.id)}
+                  onPointerLeave={() => setHoveredId((prev) => (prev === item.id ? null : prev))}
+                  onFocus={() => {
+                    if (window.innerWidth >= 1024) {
+                      panTo(item.canvas.x * 0.55, item.canvas.y * 0.65);
+                    }
+                  }}
+                  onClick={(e) => {
+                    if (filteredOut) return;
+                    if (physicsRef.current.travel >= 7) {
+                      physicsRef.current.travel = 0;
+                      return;
+                    }
+                    const img = e.currentTarget.querySelector('img');
+                    onInspectGarment(item.id, e.currentTarget, img);
+                  }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    width={item.width}
+                    height={item.height}
+                    fetchPriority={idx === 0 ? 'high' : undefined}
+                    draggable={false}
+                  />
+                  <span className="canvas-garment-label mono-code">
+                    {item.lot} · {item.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="studio-hud-bottom">
+          <div
+            id="canvas-filter-popover"
+            className="canvas-filter-popover"
+            role="region"
+            aria-label="Filter archive studio floor"
+            hidden={!filterOpen}
+          >
+            <div className="canvas-filter-options" role="group" aria-label="Studio floor category filter">
+              {FILTER_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className="canvas-chip"
+                  data-canvas-filter={opt.value}
+                  aria-pressed={canvasFilter === opt.value}
+                  onClick={() => handleFilterSelect(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="canvas-recenter-btn"
+              id="canvas-recenter-btn"
+              onClick={() => handleFilterSelect('All')}
+            >
+              Reset floor
+            </button>
+          </div>
+
+          <div className="studio-hud-bar">
+            <button
+              type="button"
+              className="cobalt-filter-btn"
+              id="canvas-filter-trigger"
+              aria-expanded={filterOpen}
+              aria-controls="canvas-filter-popover"
+              onClick={() => setFilterOpen((prev) => !prev)}
+            >
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                <path
+                  d="M1 2H15M3.5 6H12.5M6 10H10"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span id="canvas-filter-label">
+                {canvasFilter === 'All' ? 'filter' : `filter: ${canvasFilter.toLowerCase()}`}
+              </span>
+            </button>
+
+            <a className="studio-jump-link" href="#drops">
+              Scroll to archive
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Deliberate Mobile & Tablet Grid Reflow (R-03) */}
+      <div className="mobile-studio-grid" id="mobile-studio-grid" aria-label="Archive garments">
+        {garments.map((item) => {
+          const filteredOut = canvasFilter !== 'All' && item.category !== canvasFilter;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`mobile-studio-card${filteredOut ? ' is-filtered-out' : ''}`}
+              onClick={(e) => {
+                const img = e.currentTarget.querySelector('img');
+                onInspectGarment(item.id, e.currentTarget, img);
+              }}
+            >
+              <img
+                src={item.image}
+                alt={item.name}
+                width={item.width}
+                height={item.height}
+                loading="lazy"
+              />
+              <span>
+                {item.lot} · {item.name}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
