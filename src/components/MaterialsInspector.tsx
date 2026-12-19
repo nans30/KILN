@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { MaterialDossier } from '../types';
+import { LazyImage } from './LazyImage';
 
 interface MaterialsInspectorProps {
   materials: MaterialDossier[];
@@ -38,7 +39,7 @@ export function MaterialsInspector({ materials }: MaterialsInspectorProps) {
                 aria-pressed={isActive}
                 onClick={() => setActiveId(mat.id)}
               >
-                <img src={mat.image} alt={mat.name} width={512} height={512} loading="lazy" />
+                <LazyImage src={mat.image} alt={mat.name} width={512} height={512} />
                 <div className="swatch-card-footer">
                   <div>
                     <div className="swatch-card-title">{mat.name}</div>

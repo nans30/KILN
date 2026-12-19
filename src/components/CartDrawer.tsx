@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { CartEntry, Garment, ReservationConfirmation } from '../types';
+import { LazyImage } from './LazyImage';
 
 interface CartDrawerProps {
   open: boolean;
@@ -31,6 +32,15 @@ export function CartDrawer({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const cityRef = useRef<HTMLInputElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const submitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+      if (submitTimerRef.current) window.clearTimeout(submitTimerRef.current);
+    };
+  }, []);
 
   const [email, setEmail] = useState('');
   const [city, setCity] = useState('');
@@ -46,7 +56,9 @@ export function CartDrawer({
       return;
     }
     setClosing(true);
-    window.setTimeout(() => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
       setClosing(false);
       onClose();
     }, 190);
@@ -107,7 +119,9 @@ export function CartDrawer({
     setSubmitting(true);
     const emailVal = email.trim();
     const cityVal = city.trim();
-    window.setTimeout(() => {
+    if (submitTimerRef.current) window.clearTimeout(submitTimerRef.current);
+    submitTimerRef.current = window.setTimeout(() => {
+      submitTimerRef.current = null;
       setSubmitting(false);
       onSubmitReservation(emailVal, cityVal);
       setEmail('');
@@ -178,7 +192,7 @@ export function CartDrawer({
                   if (!g) return null;
                   return (
                     <li key={`${g.id}-${entry.size}`} className="bag-item">
-                      <img src={g.image} alt={g.name} width={g.width} height={g.height} />
+                      <LazyImage src={g.image} alt={g.name} width={g.width} height={g.height} />
                       <div>
                         <div className="drop-header-line">
                           <strong>{g.name}</strong>

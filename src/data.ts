@@ -1,3 +1,4 @@
+import { ASSETS } from './assets';
 import type {
   Garment,
   InspectionCheck,
@@ -29,10 +30,10 @@ export const GARMENTS: Garment[] = [
     detailNote:
       'Knit slowly by gravity tension on suspended circular machines, giving the yarn an uneven slub texture that softens rather than thins.',
     careNote: 'Cold gentle wash inside out. Lay flat on a towel to keep collar geometry intact.',
-    image: 'assets/garment-tee.png',
+    image: ASSETS.garmentTee,
     width: 861,
     height: 718,
-    detailCrop: 'assets/swatch-cotton.jpg',
+    detailCrop: ASSETS.swatchCotton,
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: -490, y: -95, rot: -8, w: 320 },
     measurements: [
@@ -64,10 +65,10 @@ export const GARMENTS: Garment[] = [
     detailNote:
       'Heavy 10 oz unbleached pocket bags replace thin shirting lining so keys and pocket knives never wear through the seam.',
     careNote: 'Spot clean for the first 6 months, then cold soak inside out and hang dry.',
-    image: 'assets/garment-denim.png',
+    image: ASSETS.garmentDenim,
     width: 714,
     height: 731,
-    detailCrop: 'assets/swatch-selvedge.jpg',
+    detailCrop: ASSETS.swatchSelvedge,
     sizes: ['28', '30', '32', '34'],
     canvas: { x: 495, y: -90, rot: 7, w: 300 },
     measurements: [
@@ -99,10 +100,10 @@ export const GARMENTS: Garment[] = [
     detailNote:
       'Full-grain navy finish develops subtle slate-blue highlights along elbows and pocket flaps with daily wear.',
     careNote: 'Wipe with dry cloth and condition annually with neutral wax balm.',
-    image: 'assets/garment-flight.png',
+    image: ASSETS.garmentFlight,
     width: 825,
     height: 816,
-    detailCrop: 'assets/swatch-seam.jpg',
+    detailCrop: ASSETS.swatchSeam,
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: -230, y: 385, rot: -5, w: 330 },
     measurements: [
@@ -134,10 +135,10 @@ export const GARMENTS: Garment[] = [
     detailNote:
       'Storm placket lined with 8 oz indigo herringbone tape. Double-needle felled shoulder seams hold structure over heavyweight knitwear.',
     careNote: 'Sponge with cold water only. Re-proof lightly with dry wax bar after two winters.',
-    image: 'assets/garment-shell.png',
+    image: ASSETS.garmentShell,
     width: 720,
     height: 909,
-    detailCrop: 'assets/swatch-waxed.jpg',
+    detailCrop: ASSETS.swatchWaxed,
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: 315, y: 390, rot: 6, w: 320 },
     measurements: [
@@ -169,10 +170,10 @@ export const GARMENTS: Garment[] = [
     detailNote:
       'Brushed nickel tack buttons and tonal ice-blue topstitching keep the pale wash balanced.',
     careNote: 'Cold machine wash inside out with mild soap. Line dry in shade.',
-    image: 'assets/garment-ice-denim.png',
+    image: ASSETS.garmentIceDenim,
     width: 486,
     height: 764,
-    detailCrop: 'assets/wear-y2.jpg',
+    detailCrop: ASSETS.wearY2,
     sizes: ['28', '30', '32', '34'],
     canvas: { x: 40, y: 810, rot: -10, w: 270 },
     measurements: [
@@ -204,10 +205,10 @@ export const GARMENTS: Garment[] = [
     detailNote:
       'Sheared cotton pile starts crisp like canvas and softens into a velvety sheen at the cuffs and lapels.',
     careNote: 'Cold gentle wash separately. Steam while damp to relax lapel crease.',
-    image: 'assets/garment-chore.png',
+    image: ASSETS.garmentChore,
     width: 850,
     height: 749,
-    detailCrop: 'assets/swatch-selvedge.jpg',
+    detailCrop: ASSETS.swatchSelvedge,
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: -720, y: 340, rot: 9, w: 325 },
     measurements: [
@@ -239,10 +240,10 @@ export const GARMENTS: Garment[] = [
     detailNote:
       'Pigment wash settles into twin-needle coverstitching for immediate edge definition.',
     careNote: 'Wash cold inside out with like blues. Dry flat to keep boxy rib tension.',
-    image: 'assets/garment-hoodie.png',
+    image: ASSETS.garmentHoodie,
     width: 823,
     height: 884,
-    detailCrop: 'assets/swatch-cotton.jpg',
+    detailCrop: ASSETS.swatchCotton,
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: 760, y: 330, rot: -6, w: 325 },
     measurements: [
@@ -274,10 +275,10 @@ export const GARMENTS: Garment[] = [
     detailNote:
       'Concealed brushed nickel front zip and mitred cuff plackets keep the front plane uncluttered.',
     careNote: 'Cold machine wash gentle cycle. Hang on wide hanger to dry crisp.',
-    image: 'assets/garment-overshirt.png',
+    image: ASSETS.garmentOvershirt,
     width: 868,
     height: 744,
-    detailCrop: 'assets/swatch-waxed.jpg',
+    detailCrop: ASSETS.swatchWaxed,
     sizes: ['S', 'M', 'L', 'XL'],
     canvas: { x: -15, y: -495, rot: 4, w: 320 },
     measurements: [
@@ -321,7 +322,7 @@ export const MATERIALS: MaterialDossier[] = [
     id: 'selvedge',
     name: 'Red-Line Selvedge Twill',
     short: '14.5 oz indigo',
-    image: 'assets/swatch-selvedge.jpg',
+    image: ASSETS.swatchSelvedge,
     origin: 'Kojima, Okayama',
     weight: '14.5 oz / sq yd',
     detail:
@@ -332,7 +333,7 @@ export const MATERIALS: MaterialDossier[] = [
     id: 'waxed',
     name: 'Cobalt Dry-Waxed Ripstop',
     short: '12 oz cobalt',
-    image: 'assets/swatch-waxed.jpg',
+    image: ASSETS.swatchWaxed,
     origin: 'Kurashiki, Okayama',
     weight: '12.0 oz / sq yd',
     detail:
@@ -343,7 +344,7 @@ export const MATERIALS: MaterialDossier[] = [
     id: 'cotton',
     name: 'Loopwheel Ecru Jersey',
     short: '340 gsm knit',
-    image: 'assets/swatch-cotton.jpg',
+    image: ASSETS.swatchCotton,
     origin: 'Wakayama, Japan',
     weight: '340 gsm',
     detail:
@@ -354,7 +355,7 @@ export const MATERIALS: MaterialDossier[] = [
     id: 'rivets',
     name: 'Reinforced Pocket Rivets',
     short: 'Burr-set hardware',
-    image: 'assets/swatch-rivets.jpg',
+    image: ASSETS.swatchRivets,
     origin: 'Osaka Hardware Foundry',
     weight: 'Solid stamped alloy',
     detail:
@@ -365,7 +366,7 @@ export const MATERIALS: MaterialDossier[] = [
     id: 'seam',
     name: 'Midnight Aniline Horsehide',
     short: '1.3 mm navy hide',
-    image: 'assets/swatch-seam.jpg',
+    image: ASSETS.swatchSeam,
     origin: 'Himeji Tannery, Japan',
     weight: '1.3 mm full grain',
     detail:
@@ -381,7 +382,7 @@ export const TIMELINE_STEPS: TimelineStep[] = [
     shortTick: 'Day 001',
     headline: 'Crisp, rigid, and unshaped.',
     body: 'Fresh off the archive rack. The 14.5 oz raw indigo selvedge stands upright on its own and the cobalt canvas holds sharp factory fold lines across the pockets.',
-    image: 'assets/wear-day1.jpg',
+    image: ASSETS.wearDay1,
     alt: 'Close-up of fresh unwashed raw indigo denim waist and pocket rivet',
     tilt: -2.5
   },
@@ -391,7 +392,7 @@ export const TIMELINE_STEPS: TimelineStep[] = [
     shortTick: 'Month 06',
     headline: 'Elbows and pockets learn your habits.',
     body: 'Dry cobalt wax settles into fine glacier chalk creases around the storm flaps and sleeves. The fabric relaxes across the shoulders while keeping its structured silhouette.',
-    image: 'assets/wear-m6.jpg',
+    image: ASSETS.wearM6,
     alt: 'Close-up of electric cobalt dry-waxed field shell chest pockets and matte snaps',
     tilt: 1.8
   },
@@ -401,7 +402,7 @@ export const TIMELINE_STEPS: TimelineStep[] = [
     shortTick: 'Year 02',
     headline: 'Cuffs rope and indigo opens to glacier sky.',
     body: 'Chain-stitched hems twist into diagonal roping ridges along the turned-up selvedge cuff. High-friction seams fade from midnight indigo into washed glacier blue.',
-    image: 'assets/wear-y2.jpg',
+    image: ASSETS.wearY2,
     alt: 'Close-up of pale glacier ice-wash carpenter denim pocket, hammer loop, and selvedge cuff',
     tilt: -1.4
   },
@@ -411,7 +412,7 @@ export const TIMELINE_STEPS: TimelineStep[] = [
     shortTick: 'Year 05',
     headline: 'Irreplaceable personal archive.',
     body: 'Heavy loopwheel cotton drapes like broken-in flannel, navy horsehide molds to your stride, and every repair stitch records where the garment has been.',
-    image: 'assets/wear-y5.jpg',
+    image: ASSETS.wearY5,
     alt: 'Close-up of softened heavyweight ecru loopwheel cotton folds with tactile natural drape',
     tilt: 2.2
   }
@@ -422,28 +423,28 @@ export const INSPECTION_LOG: InspectionCheck[] = [
     code: 'CHECK 01',
     title: 'Hide & Zip Alignment',
     note: 'Two-way steel teeth and midnight horsehide panels checked flat for even pull tension before boxing.',
-    image: 'assets/swatch-seam.jpg',
+    image: ASSETS.swatchSeam,
     alt: 'Macro view of midnight navy leather grain and brushed steel zipper'
   },
   {
     code: 'CHECK 02',
     title: 'Selvedge ID Integrity',
     note: 'Clean shuttle-woven self-edge inspected along full outseam length with zero overlock shortcuts.',
-    image: 'assets/swatch-selvedge.jpg',
+    image: ASSETS.swatchSelvedge,
     alt: 'Macro view of red-line selvedge denim cuff edge'
   },
   {
     code: 'CHECK 03',
     title: 'Cobalt Wax Proofing',
     note: 'Dry paraffin coating verified across storm pockets and shoulder yokes for matte evenness.',
-    image: 'assets/swatch-waxed.jpg',
+    image: ASSETS.swatchWaxed,
     alt: 'Macro view of electric cobalt waxed field shell pocket and matte black snaps'
   },
   {
     code: 'CHECK 04',
     title: 'Collar Recovery',
     note: '340 gsm ribbed collars steamed and measured after test wash to confirm clean lay-flat recovery.',
-    image: 'assets/swatch-cotton.jpg',
+    image: ASSETS.swatchCotton,
     alt: 'Macro view of heavy bound collar and woven label on ecru tee'
   }
 ];

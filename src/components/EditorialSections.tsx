@@ -1,5 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ASSETS } from '../assets';
 import type { InspectionCheck } from '../types';
+import { LazyImage } from './LazyImage';
 
 interface EditorialSectionsProps {
   checks: InspectionCheck[];
@@ -15,6 +17,13 @@ export function EditorialSections({ checks }: EditorialSectionsProps) {
   const [okMsg, setOkMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const submitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current) window.clearTimeout(submitTimerRef.current);
+    };
+  }, []);
 
   const validate = (val: string): boolean => {
     const trimmed = val.trim();
@@ -40,7 +49,9 @@ export function EditorialSections({ checks }: EditorialSectionsProps) {
     }
     setSubmitting(true);
     const saved = email.trim();
-    window.setTimeout(() => {
+    if (submitTimerRef.current) window.clearTimeout(submitTimerRef.current);
+    submitTimerRef.current = window.setTimeout(() => {
+      submitTimerRef.current = null;
       setSubmitting(false);
       setOkMsg(`${saved} added to Batch 05 dispatch notifications (prototype confirmation).`);
       setEmail('');
@@ -61,12 +72,12 @@ export function EditorialSections({ checks }: EditorialSectionsProps) {
             Eight catalogued utilitarian pieces made in small batches so nothing sits unworn in a closet.
           </p>
           <div className="breather-thumbs" aria-hidden="true">
-            <img src="assets/garment-tee.png" alt="" width={84} height={70} loading="lazy" />
-            <img src="assets/garment-denim.png" alt="" width={84} height={86} loading="lazy" />
-            <img src="assets/garment-shell.png" alt="" width={76} height={96} loading="lazy" />
-            <img src="assets/garment-flight.png" alt="" width={84} height={83} loading="lazy" />
-            <img src="assets/garment-ice-denim.png" alt="" width={60} height={94} loading="lazy" />
-            <img src="assets/garment-chore.png" alt="" width={84} height={74} loading="lazy" />
+            <LazyImage src={ASSETS.garmentTee} alt="" width={84} height={70} />
+            <LazyImage src={ASSETS.garmentDenim} alt="" width={84} height={86} />
+            <LazyImage src={ASSETS.garmentShell} alt="" width={76} height={96} />
+            <LazyImage src={ASSETS.garmentFlight} alt="" width={84} height={83} />
+            <LazyImage src={ASSETS.garmentIceDenim} alt="" width={60} height={94} />
+            <LazyImage src={ASSETS.garmentChore} alt="" width={84} height={74} />
           </div>
         </div>
       </section>
@@ -127,7 +138,7 @@ export function EditorialSections({ checks }: EditorialSectionsProps) {
 
             {checks.map((check) => (
               <article key={check.code} className="inspection-card">
-                <img src={check.image} alt={check.alt} width={512} height={512} loading="lazy" />
+                <LazyImage src={check.image} alt={check.alt} width={512} height={512} />
                 <div>
                   <span className="mono-code">{check.code}</span>
                   <h3>{check.title}</h3>

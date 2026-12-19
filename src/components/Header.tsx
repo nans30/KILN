@@ -35,6 +35,7 @@ export function Header({
   const menuDialogRef = useRef<HTMLDialogElement>(null);
   const linksWrapRef = useRef<HTMLDivElement>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const menuCloseTimerRef = useRef<number | null>(null);
 
   const [closingMenu, setClosingMenu] = useState(false);
   const [islandHovered, setIslandHovered] = useState(false);
@@ -66,10 +67,34 @@ export function Header({
   }, [hoveredHref, activeSection, isCompact, updatePillTo]);
 
   useEffect(() => {
-    const onResize = () => updatePillTo(hoveredHref ?? activeSection);
+    const targetHref = hoveredHref ?? activeSection;
+    const onResize = () => updatePillTo(targetHref);
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+
+    // Recalculate pill width/x after web fonts load or when island expands from compact
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && linksWrapRef.current) {
+      ro = new ResizeObserver(() => updatePillTo(targetHref));
+      ro.observe(linksWrapRef.current);
+    }
+
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) updatePillTo(targetHref);
+    });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', onResize);
+      ro?.disconnect();
+    };
   }, [hoveredHref, activeSection, updatePillTo]);
+
+  useEffect(() => {
+    return () => {
+      if (menuCloseTimerRef.current) window.clearTimeout(menuCloseTimerRef.current);
+    };
+  }, []);
 
   const requestCloseMenu = () => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,7 +103,9 @@ export function Header({
       return;
     }
     setClosingMenu(true);
-    window.setTimeout(() => {
+    if (menuCloseTimerRef.current) window.clearTimeout(menuCloseTimerRef.current);
+    menuCloseTimerRef.current = window.setTimeout(() => {
+      menuCloseTimerRef.current = null;
       setClosingMenu(false);
       onCloseMobileMenu();
     }, 170);

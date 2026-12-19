@@ -105,6 +105,11 @@ export function SplitDetailModal({
         dialog.showModal();
       }
 
+      // Warm macro fabric swatch in background once modal opens so view switch is instant
+      const macroPreload = new Image();
+      macroPreload.decoding = 'async';
+      macroPreload.src = garment.detailCrop;
+
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isDesktop = window.innerWidth >= 1024;
       const shouldChoreograph = isDesktop && !reduced && !motionPaused;
@@ -283,7 +288,7 @@ export function SplitDetailModal({
                     setZoomed(false);
                   }}
                 >
-                  <img src={garment.image} alt="" width={48} height={48} />
+                  <img src={garment.image} alt="" width={48} height={48} loading="lazy" decoding="async" />
                 </button>
                 <button
                   type="button"
@@ -297,7 +302,7 @@ export function SplitDetailModal({
                     setZoomed(false);
                   }}
                 >
-                  <img src={garment.detailCrop} alt="" width={48} height={48} />
+                  <img src={garment.detailCrop} alt="" width={48} height={48} loading="lazy" decoding="async" />
                 </button>
               </div>
 

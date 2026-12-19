@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FilterCategory, Garment } from '../types';
 import { useReveal } from '../hooks/useReveal';
+import { LazyImage } from './LazyImage';
 
 interface DropsCatalogProps {
   garments: Garment[];
@@ -159,13 +160,12 @@ export function DropsCatalog({ garments, onQuickAdd, onInspectGarment }: DropsCa
                         </span>
                         <span className="spec-seal">{item.sealText}</span>
                       </div>
-                      <img
+                      <LazyImage
                         className="split-drop-cutout"
                         src={item.image}
                         alt={item.name}
                         width={item.width}
                         height={item.height}
-                        loading="lazy"
                       />
                       <div className="visual-top-row">
                         <span className="mono-code">{item.origin}</span>
@@ -183,12 +183,11 @@ export function DropsCatalog({ garments, onQuickAdd, onInspectGarment }: DropsCa
                         <p className="drop-summary">{item.summary}</p>
                       </div>
                       <div className="drop-detail-strip">
-                        <img
+                        <LazyImage
                           src={item.detailCrop}
                           alt={`Macro fabric detail of ${item.name}`}
                           width={512}
                           height={512}
-                          loading="lazy"
                         />
                         <p>{item.detailNote}</p>
                       </div>
@@ -216,12 +215,11 @@ export function DropsCatalog({ garments, onQuickAdd, onInspectGarment }: DropsCa
                 {secondaryItems.map((item) => (
                   <article key={item.id} className="archive-row-card">
                     <div className="archive-row-media">
-                      <img
+                      <LazyImage
                         src={item.image}
                         alt={item.name}
                         width={item.width}
                         height={item.height}
-                        loading="lazy"
                       />
                     </div>
                     <div className="archive-row-body">

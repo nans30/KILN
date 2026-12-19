@@ -11,6 +11,34 @@ import { EditorialSections } from './components/EditorialSections';
 import { SplitDetailModal } from './components/SplitDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 
+const CART_STORAGE_KEY = 'kiln_archive_cart_v1';
+
+function readCachedCart(): CartEntry[] {
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const valid: CartEntry[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object') continue;
+      const candidate = item as Partial<CartEntry>;
+      if (typeof candidate.garmentId !== 'string' || typeof candidate.size !== 'string') continue;
+      const garment = GARMENTS.find((g) => g.id === candidate.garmentId);
+      if (!garment || !garment.sizes.includes(candidate.size)) continue;
+      const qty = typeof candidate.qty === 'number' && Number.isFinite(candidate.qty)
+        ? Math.max(1, Math.min(20, Math.floor(candidate.qty)))
+        : 0;
+      if (qty > 0) {
+        valid.push({ garmentId: garment.id, size: candidate.size, qty });
+      }
+    }
+    return valid;
+  } catch {
+    return [];
+  }
+}
+
 export function App() {
   const [activeSection, setActiveSection] = useState('#home');
   const [motionPaused, setMotionPaused] = useState(false);
@@ -21,13 +49,35 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [cart, setCart] = useState<CartEntry[]>([]);
+  const [cart, setCart] = useState<CartEntry[]>(() => readCachedCart());
   const [confirmation, setConfirmation] = useState<ReservationConfirmation | null>(null);
   const [toast, setToast] = useState('');
   const [scrollRatio, setScrollRatio] = useState(0);
 
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Ignore storage quota or private browsing errors cleanly
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    const anyModalOpen = Boolean(inspectedId || cartOpen || mobileMenuOpen);
+    document.documentElement.classList.toggle('is-modal-open', anyModalOpen);
+    return () => {
+      document.documentElement.classList.remove('is-modal-open');
+    };
+  }, [inspectedId, cartOpen, mobileMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const scheduleToastDismiss = () => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);

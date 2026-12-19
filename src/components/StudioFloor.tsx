@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { FilterCategory, Garment } from '../types';
+import { LazyImage } from './LazyImage';
 
 interface StudioFloorProps {
   garments: Garment[];
@@ -334,12 +335,12 @@ export function StudioFloor({ garments, activeInspectId, onInspectGarment }: Stu
                     onInspectGarment(item.id, e.currentTarget, img);
                   }}
                 >
-                  <img
+                  <LazyImage
                     src={item.image}
                     alt={item.name}
                     width={item.width}
                     height={item.height}
-                    fetchPriority={idx === 0 ? 'high' : undefined}
+                    priority={idx < 4 ? 'high' : 'lazy'}
                     draggable={false}
                   />
                   <span className="canvas-garment-label mono-code">
@@ -429,7 +430,7 @@ export function StudioFloor({ garments, activeInspectId, onInspectGarment }: Stu
 
       {/* Deliberate Mobile & Tablet Grid Reflow (R-03) */}
       <div className="mobile-studio-grid" id="mobile-studio-grid" aria-label="Archive garments">
-        {garments.map((item) => {
+        {garments.map((item, idx) => {
           const filteredOut = canvasFilter !== 'All' && item.category !== canvasFilter;
           return (
             <button
@@ -441,12 +442,12 @@ export function StudioFloor({ garments, activeInspectId, onInspectGarment }: Stu
                 onInspectGarment(item.id, e.currentTarget, img);
               }}
             >
-              <img
+              <LazyImage
                 src={item.image}
                 alt={item.name}
                 width={item.width}
                 height={item.height}
-                loading="lazy"
+                priority={idx < 2 ? 'high' : 'lazy'}
               />
               <span>
                 {item.lot} · {item.name}

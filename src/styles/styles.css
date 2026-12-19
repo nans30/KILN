@@ -9,11 +9,16 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   background-color: var(--ground-gallery);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: 100%;
   -webkit-font-smoothing: antialiased;
+}
+
+html.is-modal-open {
+  overflow: hidden;
 }
 
 body {
@@ -30,6 +35,19 @@ img {
   display: block;
   max-width: 100%;
   height: auto;
+}
+
+/* Cache-safe lazy image decode fade-in */
+.kiln-lazy-img {
+  transition: opacity 220ms ease;
+}
+
+.kiln-lazy-img.is-loading {
+  opacity: 0;
+}
+
+.kiln-lazy-img.is-loaded {
+  opacity: 1;
 }
 
 /* Native hidden and dialog preservation (OpenMotion prototype contract) */
@@ -3288,6 +3306,7 @@ dialog.kiln-dialog:not(.kiln-drawer).is-closing {
     padding: var(--space-normal) 0 !important;
   }
 
+  .kiln-lazy-img,
   .dynamic-island,
   .island-nav-shell,
   .island-hover-pill,

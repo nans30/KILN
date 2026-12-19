@@ -1,5 +1,6 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { TimelineStep } from '../types';
+import { LazyImage } from './LazyImage';
 
 interface WearTimelineProps {
   steps: TimelineStep[];
@@ -8,8 +9,27 @@ interface WearTimelineProps {
 
 export function WearTimeline({ steps, motionPaused }: WearTimelineProps) {
   const [index, setIndex] = useState(0);
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const current = steps[index] ?? steps[0];
-  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Preload adjacent wear step only once user begins scrubbing so initial #home load stays minimal
+  useEffect(() => {
+    if (index === 0) return;
+    const nextStep = steps[index + 1];
+    if (!nextStep) return;
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.src = nextStep.image;
+  }, [index, steps]);
 
   return (
     <section id="timeline" className="section-timeline" data-od-id="wear-timeline" aria-labelledby="timeline-heading">
@@ -35,7 +55,7 @@ export function WearTimeline({ steps, motionPaused }: WearTimelineProps) {
                 } as CSSProperties
               }
             >
-              <img src={current.image} alt={current.alt} width={640} height={640} loading="lazy" />
+              <LazyImage src={current.image} alt={current.alt} width={640} height={640} />
             </div>
           </div>
 

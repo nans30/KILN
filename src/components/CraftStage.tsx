@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { ASSETS } from '../assets';
 import type { StageAngle } from '../types';
+import { LazyImage } from './LazyImage';
 
 interface CraftStageProps {
   angles: StageAngle[];
@@ -29,6 +31,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 
 export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShell }: CraftStageProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [stageNear, setStageNear] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const topTypeRef = useRef<HTMLSpanElement>(null);
   const bottomTypeRef = useRef<HTMLSpanElement>(null);
@@ -218,6 +221,26 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
     };
   }, [motionPaused]);
 
+  // Lazy-prefetch & decode the open-placket and rear jacket cutouts only once user scrolls near #craft
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || stageNear || !('IntersectionObserver' in window)) {
+      if (!('IntersectionObserver' in window)) setStageNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setStageNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '420px 0px' }
+    );
+    io.observe(track);
+    return () => io.disconnect();
+  }, [stageNear]);
+
   const jumpToBeat = (idx: number) => {
     const targets = [0.06, 0.5, 0.94];
     animRef.current.manualLock = true;
@@ -311,37 +334,40 @@ export function CraftStage({ angles, motionPaused, onToggleMotion, onInspectShel
                   <img
                     ref={frontImgRef}
                     className="craft-angle-img craft-angle-front"
-                    src="assets/garment-shell.png"
+                    src={ASSETS.garmentShell}
                     alt="Cobalt Waxed Field Shell front closed flat-lay view"
                     width={720}
                     height={909}
-                    loading="lazy"
+                    loading={stageNear ? 'eager' : 'lazy'}
+                    decoding="async"
                     draggable={false}
                   />
                   <img
                     ref={openImgRef}
                     className="craft-angle-img craft-angle-overlay"
-                    src="assets/garment-shell-open.png"
+                    src={ASSETS.garmentShellOpen}
                     alt="Cobalt Waxed Field Shell unzipped placket showing blackened storm snaps and navy interior seam binding"
                     width={885}
                     height={990}
-                    loading="lazy"
+                    loading={stageNear ? 'eager' : 'lazy'}
+                    decoding="async"
                     draggable={false}
                   />
                   <img
                     ref={backImgRef}
                     className="craft-angle-img craft-angle-overlay"
-                    src="assets/garment-shell-back.png"
+                    src={ASSETS.garmentShellBack}
                     alt="Cobalt Waxed Field Shell rear view showing gusseted action-back shoulders and felled center seam"
                     width={879}
                     height={1003}
-                    loading="lazy"
+                    loading={stageNear ? 'eager' : 'lazy'}
+                    decoding="async"
                     draggable={false}
                   />
                 </div>
 
                 <div ref={loupeRef} className="craft-macro-loupe" aria-hidden="true">
-                  <img src="assets/swatch-waxed.jpg" alt="" width={112} height={112} loading="lazy" />
+                  <LazyImage src={ASSETS.swatchWaxed} alt="" width={112} height={112} eager={stageNear} />
                   <span className="mono-code">15 MM OXIDE SNAP</span>
                 </div>
 
